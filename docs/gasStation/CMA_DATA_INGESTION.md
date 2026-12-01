@@ -1,90 +1,90 @@
-# Documentação Técnica e Científica: Ingestão de Dados de Preços de Combustíveis da CMA (Competition and Markets Authority)
+# Technical and Scientific Documentation: Ingestion of Fuel Price Data from the CMA (Competition and Markets Authority)
 
 ---
 
-## 1. Visão Geral para Pesquisadores e Analistas Econômicos (Sem Necessidade de Programação)
+## 1. Overview for Economic Researchers and Analysts (No Programming Required)
 
-### 1.1. Contexto e Fundamentação Regulatória
-A **CMA (Competition and Markets Authority)** é o órgão regulador de concorrência e mercados do Reino Unido. No âmbito do programa nacional de transparência do mercado varejista de combustíveis (*Road Fuel Price Transparency Scheme*), os grandes distribuidores e redes de postos reportam periodicamente seus dados estruturados de localização e preços vigentes.
+### 1.1. Context and Regulatory Background
+The **CMA (Competition and Markets Authority)** is the United Kingdom's competition and markets regulator. Under the national retail road fuel market transparency programme (*Road Fuel Price Transparency Scheme*), the major distributors and station networks periodically report their structured location and current price data.
 
-### 1.2. Relevância Científica dos Dados
-Diferente dos dados do OpenStreetMap (que focam na infraestrutura física/geográfica), os dados da CMA fornecem a **dimensão econômica e temporal**:
-* **Monitoramento de Preços:** Variação diária/semanal dos preços de E5 (Gasolina Standard), E10 (Gasolina Premium), B7 (Diesel) e SDV (Super Diesel).
-* **Análise Concorrencial:** Estudo da dispersão de preços entre diferentes marcas em regiões metropolitanas e rodovias.
+### 1.2. Scientific Relevance of the Data
+Unlike OpenStreetMap data (which focuses on physical/geographic infrastructure), CMA data provides the **economic and temporal dimension**:
+* **Price Monitoring:** Daily/weekly variation in the prices of E5 (Standard Petrol), E10 (Premium Petrol), B7 (Diesel) and SDV (Super Diesel).
+* **Competition Analysis:** Study of price dispersion between different brands in metropolitan regions and on motorways.
 
-### 1.3. Dicionário de Dados do Esquema
-| Campo / Coluna CSV | Definição Econômica / Operacional | Unidade / Formato |
+### 1.3. Schema Data Dictionary
+| CSV Field / Column | Economic / Operational Definition | Unit / Format |
 | :--- | :--- | :--- |
-| `site_id` | Identificador único do estabelecimento comercial no registro do governo/CMA. | String alfanumérica |
-| `brand` | Marca comercial operadora do posto (ex: BP, Shell, Asda, Sainsbury's). | Texto |
-| `postcode` | Código postal exato do posto de combustível no Reino Unido. | Formato UK Postcode (ex: SW1A 1AA) |
-| `e5` / `e10` / `b7` / `sdv` | Preço por litro dos respetivos combustíveis. | Valores numéricos em pence/libra estelina |
-| `price_change_timestamp` | Data e hora exata da última alteração de preço praticada no posto. | ISO 8601 / Timestamp |
+| `site_id` | Unique identifier of the commercial establishment in the government/CMA register. | Alphanumeric string |
+| `brand` | Trading brand operating the station (e.g. BP, Shell, Asda, Sainsbury's). | Text |
+| `postcode` | Exact postcode of the fuel station in the United Kingdom. | UK Postcode format (e.g. SW1A 1AA) |
+| `e5` / `e10` / `b7` / `sdv` | Price per litre of the respective fuels. | Numeric values in pence/pounds sterling |
+| `price_change_timestamp` | Exact date and time of the last price change applied at the station. | ISO 8601 / Timestamp |
 
 ---
 
-## 2. Procedimento de Obtenção do Arquivo CSV e Configuração no Projeto
+## 2. Procedure for Obtaining the CSV File and Configuration in the Project
 
-Para garantir que o sistema processe dados atualizados, siga os passos de obtenção manual ou automatizada:
+To ensure the system processes up-to-date data, follow the manual or automated download steps:
 
-### 2.1. Como se Cadastrar e Obter os Arquivos
-1. **Cadastro Oficial:** Acesse o portal oficial da CMA no GOV.UK (*Temporary Road Fuel Price Transparency Scheme*).
-2. **Subscrição de Atualizações:** Cadastre o e-mail da equipe de pesquisa/administração no serviço de alertas ou utilize a chave API fornecida pelo agregador oficial (FuelFinder / GOV.UK Open Data).
-3. **Recebimento de Arquivos:** Os relatórios atualizados são disponibilizados em links para download direto ou anexados em e-mails de distribuição no formato `.csv` ou `.json`.
+### 2.1. How to Register and Obtain the Files
+1. **Official Registration:** Access the official CMA portal on GOV.UK (*Temporary Road Fuel Price Transparency Scheme*).
+2. **Update Subscription:** Register the research/administration team's email with the alert service, or use the API key provided by the official aggregator (FuelFinder / GOV.UK Open Data).
+3. **Receiving Files:** The updated reports are made available via direct download links or attached to distribution emails in `.csv` or `.json` format.
 
-### 2.2. Onde Colocar o Arquivo no Projeto
-Após realizar o download do arquivo CSV atualizado:
+### 2.2. Where to Place the File in the Project
+After downloading the updated CSV file:
 
-1. Navegue até o diretório interno do projeto Spring Boot:
+1. Navigate to the Spring Boot project's internal directory:
    ```
    src/main/resources/static.data/
    ```
-2. **Padrão de Nomenclatura:** 
-   O arquivo deve ser salvo mantendo o padrão esperado pelo serviço, por exemplo:
+2. **Naming Convention:**
+   The file must be saved keeping the naming convention expected by the service, for example:
    ```
    UpdatedFuelPrice-<TIMESTAMP>.csv
    ```
-   *(Exemplo atual no projeto: `UpdatedFuelPrice-1791298800051.csv`)*.
+   *(Current example in the project: `UpdatedFuelPrice-1791298800051.csv`)*.
 
 ---
 
-## 3. Visão Técnica para Engenheiros de Software e Desenvolvedores
+## 3. Technical Overview for Software Engineers and Developers
 
-### 3.1. Fluxo de Ingestão do Arquivo Local
-O serviço lê o arquivo estático contido na pasta de recursos (*classpath/resources*), realiza o parsing linha a linha e persiste os registros na tabela `cma_gas_stations`.
+### 3.1. Local File Ingestion Flow
+The service reads the static file in the resources folder (*classpath/resources*), parses it line by line and persists the records in the `cma_gas_stations` table.
 
 ```
-[ Arquivo CSV em resources/static.data/ ]
+[ CSV file in resources/static.data/ ]
          │
          ▼
-[ CmaGasStationIngestionService ] ── (Parsing CSV / Apache Commons CSV / Jackson)
+[ CmaGasStationIngestionService ] ── (CSV parsing / Apache Commons CSV / Jackson)
          │
          ▼
-[ FuelFinderFeedDTO ] ────────────── (Mapeamento temporário das linhas)
+[ FuelFinderFeedDTO ] ────────────── (Temporary mapping of the rows)
          │
          ▼
-[ CmaGasStation (JPA Entity) ] ───── (Conversão de Tipos e Validação)
+[ CmaGasStation (JPA Entity) ] ───── (Type conversion and validation)
          │
          ▼
-[ Banco de Dados PostgreSQL ]
+[ PostgreSQL Database ]
 ```
 
-### 3.2. Mapeamento de Componentes de Software
-1. **DTO (`FuelFinderFeedDTO.java`):** Representação do esquema do feed de preços da CMA.
-2. **Entidade (`CmaGasStation.java`):** Mapeia a tabela `cma_gas_stations` no PostgreSQL.
-3. **Serviço (`CmaGasStationIngestionService.java`):**
-   * Carrega o recurso via `ClassPathResource("static.data/UpdatedFuelPrice-....csv")`.
-   * Processa o stream de dados com tratamento de exceções para valores nulos ou vazios.
-   * Salva em lote (*batch processing*) via `repository.saveAll()`.
-4. **Controlador (`CmaGasStationIngestionController.java`):**
-   * Expõe o endpoint `POST /api/cma-gas-stations/sync`.
+### 3.2. Software Component Mapping
+1. **DTO (`FuelFinderFeedDTO.java`):** Representation of the CMA price feed schema.
+2. **Entity (`CmaGasStation.java`):** Maps the `cma_gas_stations` table in PostgreSQL.
+3. **Service (`CmaGasStationIngestionService.java`):**
+   * Loads the resource via `ClassPathResource("static.data/UpdatedFuelPrice-....csv")`.
+   * Processes the data stream with exception handling for null or empty values.
+   * Saves in batches (*batch processing*) via `repository.saveAll()`.
+4. **Controller (`CmaGasStationIngestionController.java`):**
+   * Exposes the endpoint `POST /api/cma-gas-stations/sync`.
 
 ---
 
-## 4. Instruções de Execução e Teste
+## 4. Execution and Test Instructions
 
-### Como Executar a Ingestão
-* **Via Swagger UI:** Aceder a `http://localhost:8081/swagger-ui/index.html` $ightarrow$ `cma-gas-station-ingestion-controller` $ightarrow$ `POST /api/cma-gas-stations/sync` $ightarrow$ **Execute**.
+### How to Run the Ingestion
+* **Via Swagger UI:** Open `http://localhost:8081/swagger-ui/index.html` → `cma-gas-station-ingestion-controller` → `POST /api/cma-gas-stations/sync` → **Execute**.
 * **Via cURL:**
   ```bash
   curl -X POST "http://localhost:8081/api/cma-gas-stations/sync"

@@ -1,115 +1,115 @@
-# Documentação Técnica e Científica: Framework S.P.I.R.E. e Modelo Experimental de Emissões de Abastecimento (`SPIRE_EMISSIONS_FRAMEWORK_V2.md`)
+# Technical and Scientific Documentation: S.P.I.R.E. Framework and Experimental Refuelling Emissions Model (`SPIRE_EMISSIONS_FRAMEWORK_V2.md`)
 
 ---
 
-## 1\. Visão Geral para Pesquisadores e Analistas Ambientais
+## 1. Overview for Environmental Researchers and Analysts
 
-### 1.1. Contexto e Relevância Científica
+### 1.1. Context and Scientific Relevance
 
-Nos inventários tradicionais de emissões atmosféricas urbanas (como a metodologia padrão baseada na norma EPA AP-42), contabilizam-se prioritariamente as emissões de escapamento e as perdas evaporativas do sistema de combustível do veículo em repouso ou movimento (*Diurnal & Hot Soak Losses*).
+Traditional urban atmospheric emissions inventories (such as the default methodology based on the EPA AP-42 standard) primarily account for exhaust emissions and evaporative losses from the vehicle's fuel system at rest or in motion (*Diurnal & Hot Soak Losses*).
 
-No entanto, o processo de transferência de combustível da bomba do posto para o tanque do veículo gera **perdas por deslocamento de vapor** (*Refueling Losses*). À medida que o combustível líquido entra no reservatório, o ar saturado de vapores de Compostos Orgânicos Voláteis (VOCs) acumulado no interior do tanque é expulso diretamente para a atmosfera.
+However, transferring fuel from the station pump to the vehicle tank generates **vapour displacement losses** (*Refueling Losses*). As liquid fuel enters the reservoir, air saturated with Volatile Organic Compounds (VOCs) vapours accumulated inside the tank is expelled directly into the atmosphere.
 
-O módulo **S.P.I.R.E. (System for Pollution & Integrated Refueling Emissions)** integra a metodologia experimental desenvolvida pela **CETESB (Companhia Ambiental do Estado de São Paulo, 2015\)** ao ecossistema georreferenciado da Região Metropolitana de Londres. O objetivo é reestimar e auditar o verdadeiro impacto dos postos de combustível na qualidade do ar e na formação de ozônio troposférico (\$O\_3\$).
+The **S.P.I.R.E. (System for Pollution & Integrated Refueling Emissions)** module integrates the experimental methodology developed by **CETESB (Companhia Ambiental do Estado de São Paulo, 2015)** into the georeferenced ecosystem of the Greater London region. The goal is to re-estimate and audit the true impact of fuel stations on air quality and on tropospheric ozone formation ($O_3$).
 
-### 1.2. Dicionário de Atributos do Modelo Experimental (`scientific_model_results`)
+### 1.2. Experimental Model Attribute Dictionary (`scientific_model_results`)
 
-| Atributo / Coluna SQL | Definição Científica / Operacional | Tipo / Unidade |
+| Attribute / SQL Column | Scientific / Operational Definition | Type / Unit |
 | :---- | :---- | :---- |
-| `id` | Chave primária da tabela de resultados experimentais. | `BIGSERIAL` |
-| `gas_station_id` | Identificador único do posto de combustível analisado na base da CMA/OSM. | `BIGINT` |
-| `model_name` | Código identificador da estratégia científica executada (ex: `CETESB_2015_REFUELING`). | `VARCHAR` |
-| `calculation_timestamp` | Momento exato da simulação e persistência horária. | `TIMESTAMP` |
-| `temperature_celsius` | Temperatura do ar no momento do cálculo obtida da estação meteorológica mais próxima. | `°C` (`DOUBLE`) |
-| `gasoline_throughput_liters` | Volume diário estimado/alocado de comercialização de gasolina. | Litros (`DOUBLE`) |
-| `ethanol_throughput_liters` | Volume diário estimado/alocado de comercialização de etanol. | Litros (`DOUBLE`) |
-| `baseline_voc_kg` | Emissão de referência diária calculada pelo modelo padrão EPA AP-42. | `kg/dia` |
-| `refueling_voc_kg` | Acréscimo de massa de VOCs gerado exclusivamente pela operação de abastecimento. | `kg/dia` |
-| `calculated_total_voc_kg` | Emissão total reestimada (\$\\text{Calculated} \= \\text{Baseline} \+ \\text{Refueling}\$). | `kg/dia` |
-| `delta_voc_kg` | Variação absoluta de emissão gerada pelo modelo científico. | `kg/dia` |
-| `delta_percentage` | Variação percentual de aumento na estimativa (\$\\Delta\_{%}\$). | `%` |
+| `id` | Primary key of the experimental results table. | `BIGSERIAL` |
+| `gas_station_id` | Unique identifier of the fuel station analysed in the CMA/OSM database. | `BIGINT` |
+| `model_name` | Identifier code of the scientific strategy executed (e.g. `CETESB_2015_REFUELING`). | `VARCHAR` |
+| `calculation_timestamp` | Exact moment of the simulation and hourly persistence. | `TIMESTAMP` |
+| `temperature_celsius` | Air temperature at the time of calculation, obtained from the nearest weather station. | `°C` (`DOUBLE`) |
+| `gasoline_throughput_liters` | Estimated/allocated daily volume of petrol sold. | Litres (`DOUBLE`) |
+| `ethanol_throughput_liters` | Estimated/allocated daily volume of ethanol sold. | Litres (`DOUBLE`) |
+| `baseline_voc_kg` | Daily reference emission calculated by the default EPA AP-42 model. | `kg/day` |
+| `refueling_voc_kg` | Additional VOC mass generated exclusively by the refuelling operation. | `kg/day` |
+| `calculated_total_voc_kg` | Re-estimated total emission ($\text{Calculated} = \text{Baseline} + \text{Refueling}$). | `kg/day` |
+| `delta_voc_kg` | Absolute variation in emissions generated by the scientific model. | `kg/day` |
+| `delta_percentage` | Percentage increase in the estimate ($\Delta_{\%}$). | `%` |
 
 ---
 
-## 2\. Fundamentação Científica e Modelagem Matemática
+## 2. Scientific Basis and Mathematical Modelling
 
-### 2.1. Equação Fundamental da CETESB (2015)
+### 2.1. CETESB Fundamental Equation (2015)
 
-A massa de vapor emitida durante a operação de reabastecimento veicular (\$T\_g\$) é calculada pela relação linear entre o volume de combustível transferido e a taxa de evaporação específica levantada experimentalmente em câmara SHED:
+The mass of vapour emitted during vehicle refuelling ($T_g$) is calculated from the linear relationship between the volume of fuel transferred and the specific evaporation rate measured experimentally in a SHED chamber:
 
-\$\$T\_g \= C \\cdot C\_e\$\$
+$$T_g = C \cdot C_e$$
 
-Onde:
+Where:
 
-- \$T\_g\$: Taxa total de emissão de vapor gerado no abastecimento (gramas, \$g\$).  
-- \$C\$: Volume de combustível transferido durante a operação (litros, \$L\$).  
-- \$C\_e\$: Taxa de evaporação experimental específica (\$g/L\$).
+- $T_g$: Total vapour emission rate generated during refuelling (grams, $g$).
+- $C$: Volume of fuel transferred during the operation (litres, $L$).
+- $C_e$: Specific experimental evaporation rate ($g/L$).
 
-### 2.2. Fatores de Evaporação Experimentais (\$C\_e\$)
+### 2.2. Experimental Evaporation Factors ($C_e$)
 
-- **Gasolina C:** \$1{,}14 \\text{ g/L}\$ (mistura comercial com etanol anidro).  
-- **Etanol Hidratado:** \$0{,}37 \\text{ g/L}\$ (etanol combustível comercial).
+- **Petrol C:** $1{,}14 \text{ g/L}$ (commercial blend with anhydrous ethanol).
+- **Hydrous Ethanol:** $0{,}37 \text{ g/L}$ (commercial ethanol fuel).
 
-### 2.3. Formulação dos Deltas e Comparação com a Base Neutra EPA AP-42
+### 2.3. Delta Formulation and Comparison with the Neutral EPA AP-42 Base
 
-\$\$\\Delta\_{\\text{VOC}} \= \\text{Refueling}*{\\text{VOC}} \= \\frac{(C*{\\text{gasolina}} \\cdot C\_{e,\\text{gasolina}}) \+ (C\_{\\text{etanol}} \\cdot C\_{e,\\text{etanol}})}{1000}\$\$ \$\$\\Delta\_{%} \= \\left( \\frac{\\Delta\_{\\text{VOC}}}{\\text{Baseline}\_{\\text{VOC}}} \\right) \\times 100\$\$
-
----
-
-## 3\. Arquitetura de Software e Orquestração do Motor
-
-### 3.1. Visão Geral dos Componentes Atualizados
-
-- **`StationEmissionsEngine`**: Orquestrador responsável por recolher os dados mais recentes da base de dados (`CmaGasStation`, `HourlyWeatherRecord`, `GasStationEmission`) através do método `executeCurrentHourModels()` e delegar a execução para as estratégias ativas (`EmissionModelStrategy`).  
-- **`CetesbEmissionModel`**: Implementação concreta ativada via feature toggle (`scientific.models.cetesb.enabled=true`).  
-- **Persistência Isolada (`ScientificModelResultRepository`)**: Garante que o núcleo oficial de tabelas permaneça inalterado, gravando simulações na tabela `scientific_model_results` (atualmente com 550+ registros consolidados).
+$$\Delta_{\text{VOC}} = \text{Refueling}*{\text{VOC}} = \frac{(C*{\text{gasoline}} \cdot C_{e,\text{gasoline}}) + (C*{\text{ethanol}} \cdot C_{e,\text{ethanol}})}{1000}$$ $$\Delta_{\%} = \left( \frac{\Delta_{\text{VOC}}}{\text{Baseline}_{\text{VOC}}} \right) \times 100$$
 
 ---
 
-## 4\. Estado Atual das Bases de Dados (Verificação em Produção/Testes)
+## 3. Software Architecture and Engine Orchestration
 
-- **London Boundaries:** 33 distritos oficiais cadastrados.  
-- **CMA Gas Stations:** 275 postos oficiais monitorados em Londres.  
-- **Hourly Weather Records:** 384 registros meteorológicos horários sincronizados via Open-Meteo.  
-- **Air Quality Stations:** 256 estações de monitoramento.  
-- **Scientific Model Results:** 550 simulações calculadas (`CETESB_2015_REFUELING` com média de \~6.77 kg VOC).
+### 3.1. Overview of the Updated Components
+
+- **`StationEmissionsEngine`**: Orchestrator responsible for collecting the latest data from the database (`CmaGasStation`, `HourlyWeatherRecord`, `GasStationEmission`) through the `executeCurrentHourModels()` method and delegating execution to the active strategies (`EmissionModelStrategy`).
+- **`CetesbEmissionModel`**: Concrete implementation enabled via feature toggle (`scientific.models.cetesb.enabled=true`).
+- **Isolated Persistence (`ScientificModelResultRepository`)**: Guarantees that the core official tables remain unchanged, saving simulations in the `scientific_model_results` table (currently with 550+ consolidated records).
 
 ---
 
-## 5\. Consultas SQL de Auditoria e Validação Espacial
+## 4. Current State of the Databases (Production/Test Verification)
 
-### 5.1. Consolidação de Emissões Experimentais por Borough (PostGIS)
+- **London Boundaries:** 33 official boroughs registered.
+- **CMA Gas Stations:** 275 official stations monitored in London.
+- **Hourly Weather Records:** 384 hourly weather records synchronised via Open-Meteo.
+- **Air Quality Stations:** 256 monitoring stations.
+- **Scientific Model Results:** 550 simulations calculated (`CETESB_2015_REFUELING` with an average of ~6.77 kg VOC).
 
-SELECT 
+---
 
-    b.borough\_name AS borough\_name,
+## 5. Audit SQL Queries and Spatial Validation
 
-    sm.model\_name,
+### 5.1. Consolidation of Experimental Emissions by Borough (PostGIS)
 
-    COUNT(sm.id) AS total\_postos\_simulados,
+SELECT
 
-    ROUND(AVG(sm.baseline\_voc\_kg)::numeric, 4\) AS media\_base\_epa\_kg,
+    b.borough_name AS borough_name,
 
-    ROUND(AVG(sm.refueling\_voc\_kg)::numeric, 4\) AS media\_refueling\_cetesb\_kg,
+    sm.model_name,
 
-    ROUND(AVG(sm.calculated\_total\_voc\_kg)::numeric, 4\) AS media\_total\_recalculado\_kg,
+    COUNT(sm.id) AS total_stations_simulated,
 
-    ROUND(AVG(sm.delta\_percentage)::numeric, 2\) || '%' AS aumento\_medio\_percentual
+    ROUND(AVG(sm.baseline_voc_kg)::numeric, 4) AS avg_epa_base_kg,
 
-FROM scientific\_model\_results sm
+    ROUND(AVG(sm.refueling_voc_kg)::numeric, 4) AS avg_cetesb_refueling_kg,
 
-JOIN cma\_gas\_stations c ON sm.gas\_station\_id \= c.id
+    ROUND(AVG(sm.calculated_total_voc_kg)::numeric, 4) AS avg_recalculated_total_kg,
 
-JOIN london\_boundaries b ON ST\_Contains(
+    ROUND(AVG(sm.delta_percentage)::numeric, 2) || '%' AS avg_percentage_increase
 
-    ST\_GeomFromGeoJSON(b.geojson\_geometry), 
+FROM scientific_model_results sm
 
-    ST\_SetSRID(ST\_MakePoint(c.longitude, c.latitude), 4326\)
+JOIN cma_gas_stations c ON sm.gas_station_id = c.id
+
+JOIN london_boundaries b ON ST_Contains(
+
+    ST_GeomFromGeoJSON(b.geojson_geometry),
+
+    ST_SetSRID(ST_MakePoint(c.longitude, c.latitude), 4326)
 
 )
 
-WHERE sm.calculation\_timestamp \= (SELECT MAX(calculation\_timestamp) FROM scientific\_model\_results)
+WHERE sm.calculation_timestamp = (SELECT MAX(calculation_timestamp) FROM scientific_model_results)
 
-GROUP BY b.borough\_name, sm.model\_name
+GROUP BY b.borough_name, sm.model_name
 
-ORDER BY media\_total\_recalculado\_kg DESC;
+ORDER BY avg_recalculated_total_kg DESC;

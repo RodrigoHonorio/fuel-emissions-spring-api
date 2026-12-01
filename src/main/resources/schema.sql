@@ -1,14 +1,14 @@
--- Garante que a extensão PostGIS está ativa no banco de dados zerado[cite: 1]
+-- Ensures the PostGIS extension is active on the empty database
 CREATE EXTENSION IF NOT EXISTS postgis;
 
 -- =========================================================================
--- ÍNDICES ESPACIAIS DE ALTA PERFORMANCE (GIST)
+-- HIGH-PERFORMANCE SPATIAL INDEXES (GIST)
 -- =========================================================================
 
--- Índice GIST para os distritos de Londres (convertendo jsonb para geometria)
+-- GIST index for the London boroughs (converting jsonb to geometry)
 CREATE INDEX IF NOT EXISTS idx_london_boundaries_geojson
     ON london_boundaries USING GIST (ST_GeomFromGeoJSON(geojson_geometry::text));
 
--- Índice GIST espacial dinâmico para os postos de combustível (via latitude/longitude)
+-- Dynamic spatial GIST index for fuel stations (via latitude/longitude)
 CREATE INDEX IF NOT EXISTS idx_cma_gas_stations_point
     ON cma_gas_stations USING GIST (ST_MakePoint(longitude, latitude));

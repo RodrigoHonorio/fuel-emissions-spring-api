@@ -1,26 +1,26 @@
 # 🌍 S.P.I.R.E. Emissions Engine & Predictive Platform (London)
 
-Plataforma avançada de engenharia analítica, monitorização geoespacial e simulação preditiva de emissões evaporativas e poluentes atmosféricos para a Grande Londres.
+Advanced platform for analytical engineering, geospatial monitoring and predictive simulation of evaporative emissions and air pollutants for Greater London.
 
 ---
 
-## 🏛️ 1. Arquitetura Geral do Sistema
-O ecossistema foi construído sobre uma arquitetura modular em **Spring Boot**, integrando fontes de dados governamentais e de código aberto em tempo real com motores de cálculo científico avançados.
+## 🏛️ 1. System Architecture Overview
+The ecosystem is built on a modular architecture in **Spring Boot**, integrating government and open-source data sources in real time with advanced scientific calculation engines.
 
-* **Motor Científico MVEL (`DynamicScientificEmissionModelStrategy`)**: Avalia regras físico-químicas e regulatórias importadas de ficheiros científicos (CSV/PDF) com segurança estrita contra injeção de código hostil.
-* **Estimador Dinâmico de Tráfego (`StationThroughputEstimator`)**: Calcula o volume diário e a divisão de combustíveis (E10, Etanol, Diesel) por posto com base em critérios reais da CMA (supermercados, autoestradas, grandes marcas e densidade por *postcode*).
-* **Monitorização Geoespacial e Hotspots (`SpatialHotspotService`)**: Cruza dados de postos e estações da LAQN utilizando interpolação espacial IDW (Inverse Distance Weighting) e modelos de plumas gaussianas (Pasquill-Gifford) para deteção automática de alertas de severidade (`CRITICAL`, `WARNING`, `DANGER`).
+* **MVEL Scientific Engine (`DynamicScientificEmissionModelStrategy`)**: Evaluates physico-chemical and regulatory rules imported from scientific files (CSV/PDF) with strict security against hostile code injection.
+* **Dynamic Traffic Estimator (`StationThroughputEstimator`)**: Calculates daily volume and fuel split (E10, Ethanol, Diesel) per station based on real CMA criteria (supermarkets, motorways, major brands and density by *postcode*).
+* **Geospatial Monitoring and Hotspots (`SpatialHotspotService`)**: Cross-references station data and LAQN stations using IDW spatial interpolation (Inverse Distance Weighting) and Gaussian plume models (Pasquill-Gifford) for automatic detection of severity alerts (`CRITICAL`, `WARNING`, `DANGER`).
 
 ---
 
-## 🔮 2. Módulo de Simulação Preditiva "What-If Scenarios"
-O novo endpoint avançado permite que analistas e decisores políticos simulem o impacto futuro de cenários meteorológicos e de tráfego extremos.
+## 🔮 2. "What-If Scenarios" Predictive Simulation Module
+The new advanced endpoint lets analysts and policymakers simulate the future impact of extreme weather and traffic scenarios.
 
-### Endpoint HTTP
+### HTTP Endpoint
 * **URL:** `POST /api/predict/what-if`
 * **Content-Type:** `application/json`
 
-### Exemplo de Payload (Request)
+### Example Payload (Request)
 ```json
 {
   "borough": "Westminster",
@@ -30,3 +30,4 @@ O novo endpoint avançado permite que analistas e decisores políticos simulem o
   "relativeHumidity": 40.0,
   "simulationTimestamp": "2026-10-15T16:00:00"
 }
+```

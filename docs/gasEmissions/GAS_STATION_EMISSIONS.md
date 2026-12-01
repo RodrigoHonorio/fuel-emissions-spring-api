@@ -1,80 +1,80 @@
-Markdown
-# Módulo de Cálculo e Monitoramento de Emissões de Poluentes (EPA AP-42 / Antoine)
+# Pollutant Emissions Calculation and Monitoring Module (EPA AP-42 / Antoine)
 
-## 📌 Visão Geral para Pesquisadores e Analistas Ambientais
+## 📌 Overview for Environmental Researchers and Analysts
 
-Este módulo é responsável por executar o modelo físico-químico de estimativa de emissões de **Compostos Orgânicos Voláteis (VOCs)** e **Benzeno** em postos de combustível na Região Metropolitana de Londres. O sistema cruza os dados operacionais dos postos oficiais da CMA com as séries temporais meteorológicas recentes para calcular perdas por evaporação e derramamento em tempo real.
+This module is responsible for running the physico-chemical model that estimates emissions of **Volatile Organic Compounds (VOCs)** and **Benzene** at fuel stations in the Greater London region. The system cross-references operational data from the official CMA stations with recent weather time series to calculate evaporation and spillage losses in real time.
 
 ---
 
-## ⚗️ Fundamentação Científica e Modelos Matemáticos (EPA AP-42 & Antoine)
+## ⚗️ Scientific Basis and Mathematical Models (EPA AP-42 & Antoine)
 
-As equações implementadas baseiam-se nos padrões metodológicos da **EPA (U.S. Environmental Protection Agency) AP-42** para fontes de armazenamento e distribuição de combustíveis, combinadas com a **Equação de Antoine** para determinação da pressão de vapor.
+The implemented equations are based on the methodological standards of the **EPA (U.S. Environmental Protection Agency) AP-42** for fuel storage and distribution sources, combined with the **Antoine Equation** for determining vapour pressure.
 
-### 1. Equação de Antoine (Pressão Verdadeira de Vapor)
-A pressão verdadeira de vapor ($P_{vap}$) em quilopascais (kPa) é calculada em função da temperatura ambiente em Celsius ($T$):
+### 1. Antoine Equation (True Vapour Pressure)
+The true vapour pressure ($P_{vap}$) in kilopascals (kPa) is calculated as a function of ambient temperature in Celsius ($T$):
 
 $$P_{vap} = A \cdot \exp(B \cdot T)$$
 
-* Onde $A$ (`ANTOINE_BASE_MULTIPLIER`) é o multiplicador base e $B$ (`ANTOINE_EXPONENT_FACTOR`) é o fator exponencial adaptado, cujos valores estão centralizados em `EmissionModelConstants.java`[cite: 9].
+* Where $A$ (`ANTOINE_BASE_MULTIPLIER`) is the base multiplier and $B$ (`ANTOINE_EXPONENT_FACTOR`) is the adapted exponential factor, whose values are centralised in `EmissionModelConstants.java`.
 
-### 2. Fator de Emissão por Evaporação ($EF$)
-O fator de emissão expresso em gramas por litro ($g/L$) é dado por:
+### 2. Evaporation Emission Factor ($EF$)
+The emission factor expressed in grams per litre ($g/L$) is given by:
 
 $$EF = \frac{M_{mult} \cdot P_{vap} \cdot MW_{factor}}{T + 273.15}$$
 
-* Onde $T + 273.15$ converte a temperatura para a escala Kelvin, operando através do método implementado em `EvaporativeEmissionsCalculator.java`[cite: 8].
+* Where $T + 273.15$ converts the temperature to the Kelvin scale, operating through the method implemented in `EvaporativeEmissionsCalculator.java`.
 
-### 3. Emissões Totais de VOCs e Benzeno
-* **VOCs Evaporativos (kg):** $\frac{EF \cdot V_{throughput}}{1000}$[cite: 8]
-* **VOCs por Derramamento / Spillage (kg):** $\frac{F_{spillage} \cdot V_{throughput}}{1000}$ (considerando fator fixo de ~0.08 g/L)[cite: 8, 9]
-* **Emissões de Benzeno (g):** $(VOC_{evap} + VOC_{spillage}) \cdot 1000 \cdot F_{benzene}$ (assumindo fração de ~1% de benzeno na fase de vapor)[cite: 8, 9]
+### 3. Total VOC and Benzene Emissions
+* **Evaporative VOCs (kg):** $\frac{EF \cdot V_{throughput}}{1000}$
+* **Spillage VOCs (kg):** $\frac{F_{spillage} \cdot V_{throughput}}{1000}$ (considering a fixed factor of ~0.08 g/L)
+* **Benzene Emissions (g):** $(VOC_{evap} + VOC_{spillage}) \cdot 1000 \cdot F_{benzene}$ (assuming a fraction of ~1% benzene in the vapour phase)
 
 ---
 
-## 📂 Estrutura de Arquivos e Classes do Módulo
+## 📂 Module File and Class Structure
 
-src/main/java/com/example/teste/
+```
+src/main/java/com/example/emissionsCalculator/
 ├── controller/gasEmissions/
-│   └── GasStationEmissionController.java[cite: 4]
+│   └── GasStationEmissionController.java
 ├── service/gasEmissions/
-│   ├── StationEmissionsCalculatorService.java[cite: 10]
+│   ├── StationEmissionsCalculatorService.java
 │   ├── calculator/
-│   │   └── EvaporativeEmissionsCalculator.java[cite: 8]
+│   │   └── EvaporativeEmissionsCalculator.java
 │   └── constants/
-│       └── EmissionModelConstants.java[cite: 9]
+│       └── EmissionModelConstants.java
 ├── repository/gasEmissions/
-│   └── GasStationEmissionRepository.java[cite: 7]
+│   └── GasStationEmissionRepository.java
 ├── entity/gasEmissions/
-│   └── GasStationEmission.java[cite: 6]
+│   └── GasStationEmission.java
 └── dto/gasEmissions/
-└── GasStationEmissionResponseDTO.java[cite: 5]
-
+    └── GasStationEmissionResponseDTO.java
+```
 
 ---
 
-## 🗄️ Modelo de Dados (PostgreSQL)
+## 🗄️ Data Model (PostgreSQL)
 
-### Tabela `gas_station_emissions`
+### Table `gas_station_emissions`
 
-| Coluna | Tipo SQL | Descrição |
+| Column | SQL Type | Description |
 | :--- | :--- | :--- |
-| `id` | `BIGINT` (PK) | Chave primária autoincrementável[cite: 6] |
-| `gas_station_id` | `BIGINT` | Identificador do posto de combustível associado[cite: 6] |
-| `calculation_timestamp` | `TIMESTAMP` | Momento exato em que o cálculo foi processado[cite: 6] |
-| `temperature_celsius` | `DOUBLE PRECISION` | Temperatura do ar utilizada no modelo (°C)[cite: 6] |
-| `wind_speed_kmh` | `DOUBLE PRECISION` | Velocidade do vento associada (km/h)[cite: 6] |
-| `estimated_daily_throughput_liters` | `DOUBLE PRECISION` | Volume diário estimado de combustível movimentado (L)[cite: 6] |
-| `evaporative_voc_kg` | `DOUBLE PRECISION` | Massa de VOCs evaporados (kg)[cite: 6] |
-| `spillage_voc_kg` | `DOUBLE PRECISION` | Massa de VOCs gerados por derramamento (kg)[cite: 6] |
-| `total_voc_kg` | `DOUBLE PRECISION` | Soma total de VOCs emitidos (kg)[cite: 6] |
-| `benzene_emissions_g` | `DOUBLE PRECISION` | Massa total de benzeno estimada (g)[cite: 6] |
+| `id` | `BIGINT` (PK) | Auto-incrementing primary key |
+| `gas_station_id` | `BIGINT` | Identifier of the associated fuel station |
+| `calculation_timestamp` | `TIMESTAMP` | Exact moment the calculation was processed |
+| `temperature_celsius` | `DOUBLE PRECISION` | Air temperature used in the model (°C) |
+| `wind_speed_kmh` | `DOUBLE PRECISION` | Associated wind speed (km/h) |
+| `estimated_daily_throughput_liters` | `DOUBLE PRECISION` | Estimated daily volume of fuel moved (L) |
+| `evaporative_voc_kg` | `DOUBLE PRECISION` | Mass of evaporated VOCs (kg) |
+| `spillage_voc_kg` | `DOUBLE PRECISION` | Mass of VOCs generated by spillage (kg) |
+| `total_voc_kg` | `DOUBLE PRECISION` | Total sum of VOCs emitted (kg) |
+| `benzene_emissions_g` | `DOUBLE PRECISION` | Total estimated benzene mass (g) |
 
 ---
 
-## 💻 Código-Fonte dos Componentes
+## 💻 Component Source Code
 
-### 1. Constantes e Enums Científicos
+### 1. Scientific Constants and Enums
 
 #### `EmissionModelConstants.java`
 ```java
@@ -84,8 +84,8 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
- * <b>O que é:</b> Enumeração de constantes físicas e químicas para o modelo de emissões evaporativas (EPA AP-42)[cite: 9].
- * <b>Para que serve:</b> Centralizar parâmetros científicos, fatores de conversão e valores padrão[cite: 9].
+ * <b>What it is:</b> Enumeration of physical and chemical constants for the evaporative emissions model (EPA AP-42).
+ * <b>What it is for:</b> Centralising scientific parameters, conversion factors and default values.
  */
 @Getter
 @RequiredArgsConstructor
@@ -107,9 +107,12 @@ public enum EmissionModelConstants {
 
     private final double value;
 }
-2. Calculador Isolado (Pure Java Logic)
-EvaporativeEmissionsCalculator.java
-Java
+```
+
+### 2. Isolated Calculator (Pure Java Logic)
+
+#### `EvaporativeEmissionsCalculator.java`
+```java
 package com.example.emissionsCalculator.service.gasEmissions.calculator;
 
 import com.example.emissionsCalculator.enums.gasEmissions.EmissionModelConstants;
@@ -118,8 +121,8 @@ import com.example.emissionsCalculator.entity.gasEmissions.GasStationEmission;
 import java.time.LocalDateTime;
 
 /**
- * <b>O que é:</b> Calculador físico-químico isolado para emissões evaporativas[cite: 8].
- * <b>Para que serve:</b> Executar as equações matemáticas da EPA AP-42 sem acoplamento com o Spring[cite: 8].
+ * <b>What it is:</b> Isolated physico-chemical calculator for evaporative emissions.
+ * <b>What it is for:</b> Running the EPA AP-42 mathematical equations without coupling to Spring.
  */
 public class EvaporativeEmissionsCalculator {
 
@@ -169,9 +172,12 @@ public class EvaporativeEmissionsCalculator {
                 .build();
     }
 }
-3. Entidade JPA
-GasStationEmission.java
-Java
+```
+
+### 3. JPA Entity
+
+#### `GasStationEmission.java`
+```java
 package com.example.emissionsCalculator.entity.gasEmissions;
 
 import jakarta.persistence.*;
@@ -180,8 +186,8 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * <b>O que é:</b> Entidade JPA para registo dos cálculos de emissões evaporativas[cite: 6].
- * <b>Para que serve:</b> Armazenar os resultados do modelo físico-químico na base de dados[cite: 6].
+ * <b>What it is:</b> JPA entity for recording evaporative emissions calculations.
+ * <b>What it is for:</b> Storing the physico-chemical model results in the database.
  */
 @Entity
 @Table(name = "gas_station_emissions", indexes = {
@@ -225,15 +231,18 @@ public class GasStationEmission {
     @Column(name = "benzene_emissions_g", nullable = false)
     private Double benzeneEmissionsG;
 }
-4. DTO e Repositório
-GasStationEmissionResponseDTO.java
-Java
+```
+
+### 4. DTO and Repository
+
+#### `GasStationEmissionResponseDTO.java`
+```java
 package com.example.emissionsCalculator.dto.gasEmissions;
 
 import java.time.LocalDateTime;
 
 /**
- * <b>O que é:</b> Record DTO de resposta para exibição dos cálculos de emissão[cite: 5].
+ * <b>What it is:</b> Response record DTO for displaying emission calculations.
  */
 public record GasStationEmissionResponseDTO(
         Long id,
@@ -247,8 +256,10 @@ public record GasStationEmissionResponseDTO(
         Double totalVocKg,
         Double benzeneEmissionsG
 ) {}
-GasStationEmissionRepository.java
-Java
+```
+
+#### `GasStationEmissionRepository.java`
+```java
 package com.example.emissionsCalculator.repository.gasEmissions;
 
 import com.example.emissionsCalculator.entity.gasEmissions.GasStationEmission;
@@ -259,8 +270,8 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
- * <b>O que é:</b> Repositório JPA para a entidade GasStationEmission[cite: 7].
- * <b>Para que serve:</b> Realizar operações de persistência e consultas na tabela 'gas_station_emissions'[cite: 7].
+ * <b>What it is:</b> JPA repository for the GasStationEmission entity.
+ * <b>What it is for:</b> Performing persistence operations and queries on the 'gas_station_emissions' table.
  */
 @Repository
 public interface GasStationEmissionRepository extends JpaRepository<GasStationEmission, Long> {
@@ -274,9 +285,12 @@ public interface GasStationEmissionRepository extends JpaRepository<GasStationEm
         """, nativeQuery = true)
     List<GasStationEmission> findLatestEmissionsForAllStations();
 }
-5. Service e Controller Layer
-StationEmissionsCalculatorService.java
-Java
+```
+
+### 5. Service and Controller Layer
+
+#### `StationEmissionsCalculatorService.java`
+```java
 package com.example.emissionsCalculator.service.gasEmissions;
 
 import com.example.emissionsCalculator.service.gasEmissions.calculator.EvaporativeEmissionsCalculator;
@@ -302,8 +316,8 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * <b>O que é:</b> Serviço responsável pela orquestração do cálculo de emissões[cite: 10].
- * <b>Para que serve:</b> Buscar variáveis climáticas recentes, iterar sobre os postos da CMA e persistir de forma assíncrona[cite: 10].
+ * <b>What it is:</b> Service responsible for orchestrating the emissions calculation.
+ * <b>What it is for:</b> Fetching recent climate variables, iterating over the CMA stations and persisting asynchronously.
  */
 @Slf4j
 @Service
@@ -317,7 +331,7 @@ public class StationEmissionsCalculatorService {
     @Async
     @Transactional
     public CompletableFuture<Integer> calculateEmissionsForCurrentHour() {
-        log.info("⏳ Iniciando orquestração do cálculo de emissões...");
+        log.info("⏳ Starting orchestration of the emissions calculation...");
         try {
             HourlyWeatherRecord latestWeather = weatherRepository.findFirstByOrderByForecastTimestampDesc()
                     .or(() -> weatherRepository.findFirstByOrderByIdDesc())
@@ -381,8 +395,10 @@ public class StationEmissionsCalculatorService {
                 .toList();
     }
 }
-GasStationEmissionController.java
-Java
+```
+
+#### `GasStationEmissionController.java`
+```java
 package com.example.emissionsCalculator.controller.gasEmissions;
 
 import com.example.emissionsCalculator.dto.gasEmissions.GasStationEmissionResponseDTO;
@@ -397,8 +413,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * <b>O que é:</b> Controlador REST para o módulo de Cálculo de Emissões[cite: 4].
- * <b>Para que serve:</b> Expor endpoints para acionamento do cálculo e consulta paginada ou atualizada[cite: 4].
+ * <b>What it is:</b> REST controller for the Emissions Calculation module.
+ * <b>What it is for:</b> Exposing endpoints to trigger the calculation and paginated or latest queries.
  */
 @CrossOrigin(origins = "*")
 @RestController
@@ -412,9 +428,9 @@ public class GasStationEmissionController {
     public ResponseEntity<String> calculateEmissions() {
         try {
             emissionsService.calculateEmissionsForCurrentHour();
-            return ResponseEntity.status(HttpStatus.ACCEPTED).body("Cálculo de emissões iniciado em segundo plano com sucesso.");
+            return ResponseEntity.status(HttpStatus.ACCEPTED).body("Emissions calculation started in the background successfully.");
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Erro ao iniciar o cálculo: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Error starting the calculation: " + e.getMessage());
         }
     }
 
@@ -428,14 +444,22 @@ public class GasStationEmissionController {
         return ResponseEntity.ok(emissionsService.getLatestEmissionsForMap());
     }
 }
-🔍 Consultas SQL de Validação
-1. Últimas Emissões Calculadas por Posto
-SQL
-SELECT DISTINCT ON (gas_station_id) 
+```
+
+---
+
+## 🔍 Validation SQL Queries
+
+### 1. Latest Emissions Calculated by Station
+```sql
+SELECT DISTINCT ON (gas_station_id)
     gas_station_id, calculation_timestamp, temperature_celsius, total_voc_kg, benzene_emissions_g
 FROM gas_station_emissions
 ORDER BY gas_station_id, calculation_timestamp DESC;
-2. Média de Emissões Totais de VOCs na Cidade
-SQL
-SELECT AVG(total_voc_kg) AS media_voc_kg, AVG(benzene_emissions_g) AS media_benzeno_g
+```
+
+### 2. Average Total VOC Emissions in the City
+```sql
+SELECT AVG(total_voc_kg) AS avg_voc_kg, AVG(benzene_emissions_g) AS avg_benzene_g
 FROM gas_station_emissions;
+```
