@@ -1,53 +1,53 @@
-# Documentação Técnica e Científica: Ingestão de Dados Geográfico-Operacionais via OpenStreetMap (Overpass API)
+# Technical and Scientific Documentation: Ingestion of Geographic-Operational Data via OpenStreetMap (Overpass API)
 
 ---
 
-## 1. Visão Geral para Pesquisadores e Analistas (Sem Necessidade de Programação)
+## 1. Overview for Researchers and Analysts (No Programming Required)
 
-### 1.1. Contexto e Origem dos Dados
-Os dados de postos de combustível georreferenciados utilizam como fonte primária o **OpenStreetMap (OSM)**, um ecossistema global colaborativo de dados geográficos abertos mantido pela OpenStreetMap Foundation. 
+### 1.1. Context and Data Source
+The georeferenced fuel station data uses **OpenStreetMap (OSM)** as its primary source, the global collaborative open geographic data ecosystem maintained by the OpenStreetMap Foundation.
 
-No âmbito da ciência de dados urbanos, análise espacial e geografia quantitativa, o OSM é amplamente reconhecido pela riqueza de Metadados Ponto de Interesse (POI - *Point of Interest*).
+In urban data science, spatial analysis and quantitative geography, OSM is widely recognised for the richness of its Point of Interest (POI) metadata.
 
-### 1.2. Definição do Escopo Espacial e Taxonomia
-* **Sistema de Referência Geodésica:** WGS 84 (EPSG:4326), padrão internacional para coordenadas globais de Latitude e Longitude em graus decimais.
-* **Filtro Taxonômico (Key-Value):** `amenity = fuel`. Na ontologia do OSM, esta chave classifica instalações públicas ou privadas destinadas ao reabastecimento de veículos automotores.
-* **Delimitação Territorial:** Região Metropolitana de Londres (*Greater London* / Código de divisão administrativa GB-ENG).
+### 1.2. Spatial Scope and Taxonomy
+* **Geodetic Reference System:** WGS 84 (EPSG:4326), the international default for global latitude and longitude coordinates in decimal degrees.
+* **Taxonomic Filter (Key-Value):** `amenity = fuel`. In the OSM ontology, this key classifies public or private facilities for refuelling motor vehicles.
+* **Territorial Boundary:** London metropolitan region (*Greater London* / administrative division code GB-ENG).
 
-### 1.3. Atributos Coletados e Importância Analítica
-| Atributo / Campo | Descrição Científica / Domínio | Aplicação em Pesquisa |
+### 1.3. Collected Attributes and Analytical Importance
+| Attribute / Field | Scientific / Domain Description | Research Application |
 | :--- | :--- | :--- |
-| **Node ID (`osm_id`)** | Identificador único universal do nó no grafo global do OpenStreetMap. | Garante rastreabilidade, auditabilidade e joins espaciais. |
-| **Latitude & Longitude** | Coordenadas geográficas precisas do ponto central do posto. | Análises de densidade espacial, acessibilidade e buffer de cobertura. |
-| **Name / Brand** | Razão social ou bandeira comercial (ex: Shell, BP, Esso). | Análise de concorrência espacial e participação de mercado. |
-| **Street / Postcode** | Endereço postal completo e código de endereçamento britânico (UK Postcode). | Agrupamento por setores censitários e áreas socioeconômicas. |
-| **AdBlue / Serviços** | Presença de bombas ou galões de AdBlue (Arla 32), calibradores de pneu, etc. | Estudos de logística de transporte de carga pesada e infraestrutura verde. |
+| **Node ID (`osm_id`)** | Globally unique identifier of the node in the OpenStreetMap graph. | Guarantees traceability, auditability and spatial joins. |
+| **Latitude & Longitude** | Precise geographic coordinates of the station's central point. | Spatial density, accessibility and coverage buffer analyses. |
+| **Name / Brand** | Legal name or trading brand (e.g. Shell, BP, Esso). | Analysis of spatial competition and market share. |
+| **Street / Postcode** | Full postal address and British addressing code (UK Postcode). | Grouping by census sectors and socio-economic areas. |
+| **AdBlue / Services** | Presence of AdBlue (Arla 32) pumps or cans, tyre inflators, etc. | Studies of heavy goods transport logistics and green infrastructure. |
 
 ---
 
-## 2. Visão Técnica para Engenheiros de Software e Desenvolvedores
+## 2. Technical Overview for Software Engineers and Developers
 
-### 2.1. Arquitetura da Solução de Ingestão
-A ingestão realiza uma requisição HTTP REST síncrona para a **Overpass API** (serviço de consulta de dados brutos do OSM via linguagem Overpass QL).
+### 2.1. Ingestion Solution Architecture
+Ingestion performs a synchronous HTTP REST request to the **Overpass API** (OSM raw data query service via the Overpass QL language).
 
 ```
-[ Overpass API Server ] 
-         │ (HTTP POST/GET com Overpass QL)
+[ Overpass API Server ]
+         │ (HTTP POST/GET with Overpass QL)
          ▼
-[ OverpassResponseDto ] ──── (Mapeamento Jackson / JSON)
+[ OverpassResponseDto ] ──── (Jackson / JSON mapping)
          │
          ▼
-[ OsmGasStationIngestionService ] ──── (Conversão de DTO para Entidade)
+[ OsmGasStationIngestionService ] ──── (DTO to Entity conversion)
          │
          ▼
-[ GasStation (JPA Entity) ] ──── (Persistência via Spring Data JPA)
+[ GasStation (JPA Entity) ] ──── (Persistence via Spring Data JPA)
          │
          ▼
-[ Banco de Dados PostgreSQL ]
+[ PostgreSQL Database ]
 ```
 
-### 2.2. Linguagem de Consulta: Overpass QL
-A busca utiliza a seguinte estrutura Overpass QL codificada na requisição:
+### 2.2. Query Language: Overpass QL
+The search uses the following Overpass QL structure encoded in the request:
 
 ```query
 [out:json][timeout:25];
@@ -61,23 +61,23 @@ out body;
 out skel qt;
 ```
 
-### 2.3. Mapeamento de Classes e Componentes no Projeto
-1. **DTO (`OverpassResponseDto.java`):** Captura a estrutura JSON hierárquica retornada pela Overpass API (`elements[]`, `tags`, `lat`, `lon`).
-2. **Entidade (`GasStation.java`):** Mapeia a tabela `gas_stations` no PostgreSQL utilizando anotações JPA (`@Entity`, `@Table`, `@Id`).
-3. **Serviço (`OsmGasStationIngestionService.java`):** 
-   * Instancia a chamada via `RestTemplate` ou `WebClient`.
-   * Percorre a lista de `elements`.
-   * Realiza a higienização (*parsing*) de strings e prevenção de duplicatas (`upsert` ou verificação por `osm_id`).
-4. **Controlador (`OsmGasStationIngestionController.java`):** 
-   * Expõe o endpoint HTTP `POST /api/gas-stations/sync`.
-   * Dispara a sincronização sob demanda.
+### 2.3. Class and Component Mapping in the Project
+1. **DTO (`OverpassResponseDto.java`):** Captures the hierarchical JSON structure returned by the Overpass API (`elements[]`, `tags`, `lat`, `lon`).
+2. **Entity (`GasStation.java`):** Maps the `gas_stations` table in PostgreSQL using JPA annotations (`@Entity`, `@Table`, `@Id`).
+3. **Service (`OsmGasStationIngestionService.java`):**
+   * Makes the call via `RestTemplate` or `WebClient`.
+   * Iterates over the `elements` list.
+   * Sanitises strings (*parsing*) and prevents duplicates (`upsert` or check by `osm_id`).
+4. **Controller (`OsmGasStationIngestionController.java`):**
+   * Exposes the HTTP endpoint `POST /api/gas-stations/sync`.
+   * Triggers synchronisation on demand.
 
 ---
 
-## 3. Instruções de Execução e Teste
+## 3. Execution and Test Instructions
 
-### Como Executar o Endpoint
-* **Via Swagger UI:** Aceder a `http://localhost:8081/swagger-ui/index.html` $ightarrow$ `osm-gas-station-ingestion-controller` $ightarrow$ `POST /api/gas-stations/sync` $ightarrow$ **Execute**.
+### How to Run the Endpoint
+* **Via Swagger UI:** Open `http://localhost:8081/swagger-ui/index.html` → `osm-gas-station-ingestion-controller` → `POST /api/gas-stations/sync` → **Execute**.
 * **Via cURL:**
   ```bash
   curl -X POST "http://localhost:8081/api/gas-stations/sync"

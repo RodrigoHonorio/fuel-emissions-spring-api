@@ -7,72 +7,72 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * <b>O que é:</b> DTO para desserialização do feed de dados oficiais do Fuel Finder (GOV.UK)[cite: 16].
- * <b>Para que serve:</b> Recebe os preços de combustíveis atualizados e localização dos postos direto do governo britânico[cite: 16].
- * <b>De onde veio:</b> Endpoint oficial da API do GOV.UK Fuel Finder Service[cite: 16, 26].
+ * <b>What it is:</b> DTO for deserialising the official Fuel Finder (GOV.UK) data feed.
+ * <b>What it is for:</b> Receives updated fuel prices and station locations directly from the British government.
+ * <b>Where it came from:</b> Official endpoint of the GOV.UK Fuel Finder Service API.
  */
 @Data
 public class FuelFinderFeedDTO {
 
     /**
-     * <b>O que é:</b> Timestamp da última atualização do feed[cite: 16].
-     * <b>Para que serve:</b> Controlo de versão e auditoria dos dados de preços recebidos[cite: 16].
-     * <b>De onde veio:</b> Atributo 'last_updated' da raiz do JSON da API Fuel Finder[cite: 16].
+     * <b>What it is:</b> Timestamp of the last feed update.
+     * <b>What it is for:</b> Version control and auditing of the received price data.
+     * <b>Where it came from:</b> 'last_updated' attribute at the root of the Fuel Finder API JSON.
      */
     @JsonProperty("last_updated")
     private String lastUpdated;
 
     /**
-     * <b>O que é:</b> Lista de DTOs de postos de combustível[cite: 16].
-     * <b>Para que serve:</b> Agrupa os postos e os respetivos preços retornados no feed[cite: 16].
-     * <b>De onde veio:</b> Lista 'stations' do JSON da API Fuel Finder[cite: 16].
+     * <b>What it is:</b> List of fuel station DTOs.
+     * <b>What it is for:</b> Groups the stations and their respective prices returned in the feed.
+     * <b>Where it came from:</b> 'stations' list from the Fuel Finder API JSON.
      */
     private List<StationDTO> stations;
 
     /**
-     * <b>O que é:</b> DTO que representa um posto individual no feed do Fuel Finder[cite: 16].
-     * <b>Para que serve:</b> Mapear id do site, marca, endereço, código postal e mapa dinâmico de preços[cite: 16].
-     * <b>De onde veio:</b> Objetos internos da lista 'stations'[cite: 16].
+     * <b>What it is:</b> DTO representing an individual station in the Fuel Finder feed.
+     * <b>What it is for:</b> Mapping site id, brand, address, postcode and the dynamic price map.
+     * <b>Where it came from:</b> Internal objects of the 'stations' list.
      */
     @Data
     public static class StationDTO {
-        /** ID único do estabelecimento na base governamental[cite: 16]. */
+        /** Unique ID of the establishment in the government database. */
         @JsonProperty("site_id")
         private String siteId;
 
-        /** Nome da marca Comercial (ex: Shell, BP, Esso)[cite: 16]. */
+        /** Commercial brand name (e.g. Shell, BP, Esso). */
         private String brand;
 
-        /** Endereço físico[cite: 16]. */
+        /** Physical address. */
         private String address;
 
-        /** Código postal britânico[cite: 16]. */
+        /** British postcode. */
         private String postcode;
 
-        /** Objeto DTO com as coordenadas geográficas[cite: 16]. */
+        /** DTO object with the geographic coordinates. */
         private LocationDTO location;
 
-        /** Mapa dinâmico de combustível -> preço em pence (ex: "E10" -> 142.9)[cite: 16]. */
+        /** Dynamic fuel -> price map in pence (e.g. "E10" -> 142.9). */
         private Map<String, Object> prices;
     }
 
     /**
-     * <b>O que é:</b> DTO auxiliar para tratamento de coordenadas geográficas[cite: 16].
-     * <b>Para que serve:</b> Converte dados heterogéneos de latitude e longitude em valores numéricos do tipo Double[cite: 16].
-     * <b>De onde veio:</b> Objeto 'location' retornado dentro de cada 'station' no JSON da API[cite: 16].
+     * <b>What it is:</b> Helper DTO for handling geographic coordinates.
+     * <b>What it is for:</b> Converts heterogeneous latitude and longitude data into numeric Double values.
+     * <b>Where it came from:</b> 'location' object returned inside each 'station' in the API JSON.
      */
     @Data
     public static class LocationDTO {
-        /** Valor de latitude genérico (pode vir como String ou Number no JSON)[cite: 16]. */
+        /** Generic latitude value (may come as String or Number in the JSON). */
         private Object latitude;
 
-        /** Valor de longitude genérico (pode vir como String ou Number no JSON)[cite: 16]. */
+        /** Generic longitude value (may come as String or Number in the JSON). */
         private Object longitude;
 
         /**
-         * <b>O que é:</b> Método utilitário de conversão[cite: 16].
-         * <b>Para que serve:</b> Converte o valor genérico de latitude para Double com tratamento seguro de erros[cite: 16].
-         * <b>De onde veio:</b> Lógica interna do DTO[cite: 16].
+         * <b>What it is:</b> Utility conversion method.
+         * <b>What it is for:</b> Converts the generic latitude value to Double with safe error handling.
+         * <b>Where it came from:</b> DTO internal logic.
          */
         public Double getLatitudeAsDouble() {
             if (latitude == null) return null;
@@ -84,9 +84,9 @@ public class FuelFinderFeedDTO {
         }
 
         /**
-         * <b>O que é:</b> Método utilitário de conversão[cite: 16].
-         * <b>Para que serve:</b> Converte o valor genérico de longitude para Double com tratamento seguro de erros[cite: 16].
-         * <b>De onde veio:</b> Lógica interna do DTO[cite: 16].
+         * <b>What it is:</b> Utility conversion method.
+         * <b>What it is for:</b> Converts the generic longitude value to Double with safe error handling.
+         * <b>Where it came from:</b> DTO internal logic.
          */
         public Double getLongitudeAsDouble() {
             if (longitude == null) return null;

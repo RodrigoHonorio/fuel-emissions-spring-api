@@ -6,8 +6,8 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * <b>O que é:</b> Entidade isolada para registo de estudos e modelos científicos experimentais.
- * <b>Para que serve:</b> Armazenar resultados do módulo 'vocGasStation' sem alterar o núcleo do projeto.
+ * <b>What it is:</b> Isolated entity for recording studies and experimental scientific models.
+ * <b>What it is for:</b> Storing results of the 'vocGasStation' module without changing the core of the project.
  */
 @Entity
 @Table(name = "scientific_model_results", indexes = {

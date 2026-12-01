@@ -34,7 +34,7 @@ public class StationEmissionsEngine {
 
     @Transactional
     public void executeCurrentHourModels() {
-        log.info("🧪 A recolher dados para o Framework S.P.I.R.E com volumes dinâmicos...");
+        log.info("🧪 Collecting data for the S.P.I.R.E. Framework with dynamic volumes...");
 
         List<CmaGasStation> stations = stationRepository.findAll();
         HourlyWeatherRecord weather = weatherRepository.findFirstByOrderByForecastTimestampDesc().orElse(null);
@@ -56,7 +56,7 @@ public class StationEmissionsEngine {
 
         if (activeScientificModels.isEmpty()) return;
 
-        log.info("🧪 A executar {} modelo(s) científicos com volumes reais...", activeScientificModels.size());
+        log.info("🧪 Running {} scientific model(s) with real volumes...", activeScientificModels.size());
 
         List<ScientificModelResult> resultsToSave = new ArrayList<>();
         LocalDateTime now = LocalDateTime.now();
@@ -64,7 +64,7 @@ public class StationEmissionsEngine {
         for (CmaGasStation station : stations) {
             GasStationEmission baseline = baselineMap.get(station.getId());
 
-            // Uso do estimador dinâmico real
+            // Using the real dynamic estimator
             var split = StationThroughputEstimator.estimateThroughput(station);
             double gasolineLiters = split.gasolineLiters();
             double ethanolLiters = split.ethanolLiters();
@@ -76,6 +76,6 @@ public class StationEmissionsEngine {
         }
 
         resultRepository.saveAll(resultsToSave);
-        log.info("✅ {} resultados salvos com volumes dinâmicos!", resultsToSave.size());
+        log.info("✅ {} results saved with dynamic volumes!", resultsToSave.size());
     }
 }

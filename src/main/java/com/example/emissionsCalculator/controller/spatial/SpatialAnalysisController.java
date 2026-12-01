@@ -30,14 +30,21 @@ public class SpatialAnalysisController {
         return ResponseEntity.ok(spatialAnalysisService.getPlumeDispersionData());
     }
 
+    private static final String DEFAULT_MIN_LAT = "51.28";
+    private static final String DEFAULT_MAX_LAT = "51.69";
+    private static final String DEFAULT_MIN_LON = "-0.51";
+    private static final String DEFAULT_MAX_LON = "0.33";
+    private static final String DEFAULT_GRID_SIZE = "0.01";
+    private static final String DEFAULT_THRESHOLD = "5.0";
+
     @GetMapping("/hotspots")
     public ResponseEntity<HotspotAnalysisResponseDTO> getHotspots(
-            @RequestParam(defaultValue = "51.28") double minLat,
-            @RequestParam(defaultValue = "51.69") double maxLat,
-            @RequestParam(defaultValue = "-0.51") double minLon,
-            @RequestParam(defaultValue = "0.33") double maxLon,
-            @RequestParam(defaultValue = "0.01") double gridSize,
-            @RequestParam(defaultValue = "5.0") double threshold
+            @RequestParam(defaultValue = DEFAULT_MIN_LAT) double minLat,
+            @RequestParam(defaultValue = DEFAULT_MAX_LAT) double maxLat,
+            @RequestParam(defaultValue = DEFAULT_MIN_LON) double minLon,
+            @RequestParam(defaultValue = DEFAULT_MAX_LON) double maxLon,
+            @RequestParam(defaultValue = DEFAULT_GRID_SIZE) double gridSize,
+            @RequestParam(defaultValue = DEFAULT_THRESHOLD) double threshold
     ) {
         HotspotAnalysisResponseDTO result = spatialAnalysisService.analyzeHotspots(
                 minLat, maxLat, minLon, maxLon, gridSize, threshold

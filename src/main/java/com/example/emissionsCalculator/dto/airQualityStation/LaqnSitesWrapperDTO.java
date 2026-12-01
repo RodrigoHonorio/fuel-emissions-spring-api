@@ -6,9 +6,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 /**
- * <b>O que é:</b> DTO invólucro para a coleção de estações da LAQN.
- * <b>Para que serve:</b> Descompactar o nó 'Sites' do JSON, garantindo desserialização segura de listas.
- * <b>De onde veio:</b> Objeto 'Sites' na resposta da LAQN API.
+ * <b>What it is:</b> Wrapper DTO for the LAQN station collection.
+ * <b>What it is for:</b> Unpacking the 'Sites' node from the JSON, ensuring safe deserialisation of lists.
+ * <b>Where it came from:</b> Objeto 'Sites' in the response of the LAQN API.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record LaqnSitesWrapperDTO(

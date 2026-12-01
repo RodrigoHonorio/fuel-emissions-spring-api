@@ -8,7 +8,7 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
 
     errorMsg.style.display = 'none';
     errorMsg.textContent = '';
-    loginBtn.textContent = 'A autenticar...';
+    loginBtn.textContent = 'Authenticating...';
     loginBtn.disabled = true;
 
     try {
@@ -24,7 +24,7 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
         });
 
         if (!response.ok) {
-            throw new Error('Credenciais inválidas. Verifique o seu utilizador e palavra-passe.');
+            throw new Error('Invalid credentials. Check your username and password.');
         }
 
         const data = await response.json();
@@ -33,7 +33,7 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
         localStorage.setItem('username', data.username);
         localStorage.setItem('user_role', data.role);
 
-        // Redireciona para o dashboard localizado na pasta html/
+        // Redirects to the dashboard located in the html/ folder
         window.location.href = '/html/dashboard.html';
 
     } catch (error) {

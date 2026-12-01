@@ -23,5 +23,5 @@ public class User {
     private String password; // Hash BCrypt
 
     @Column(nullable = false)
-    private String role; // "ROLE_USER" ou "ROLE_ADMIN"
+    private String role; // "ROLE_USER" or "ROLE_ADMIN"
 }

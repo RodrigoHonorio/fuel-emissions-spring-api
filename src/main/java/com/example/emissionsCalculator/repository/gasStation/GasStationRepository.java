@@ -5,9 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 /**
- * <b>O que é:</b> Repositório Spring Data JPA para a entidade GasStation[cite: 21].
- * <b>Para que serve:</b> Executar operações de escrita e leitura na tabela 'gas_stations' (OpenStreetMap)[cite: 19, 21].
- * <b>De onde veio:</b> Interface JpaRepository do Spring Framework[cite: 21].
+ * <b>What it is:</b> Spring Data JPA repository for the GasStation entity.
+ * <b>What it is for:</b> Performing write and read operations on the 'gas_stations' table (OpenStreetMap).
+ * <b>Where it came from:</b> Spring Framework JpaRepository interface.
  */
 @Repository
 public interface GasStationRepository extends JpaRepository<GasStation, Long> {

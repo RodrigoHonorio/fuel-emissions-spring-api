@@ -1,16 +1,61 @@
-Documentação Técnica: Framework Extensível de Modelos Científicos de Emissões (SCIENTIFIC_MODELS_FRAMEWORK.md)1. Visão Geral e Princípios de ArquiteturaO Framework Extensível de Modelos Científicos de Emissões foi desenvolvido para permitir a integração, execução paralela e comparação de múltiplos artigos e metodologias científicas de estimativa de Compostos Orgânicos Voláteis (VOCs) em postos de combustível, sem comprometer as entidades ou tabelas de domínio principal da aplicação.Princípios Fundamentais de DesignStrategy Pattern: Abstração completa do cálculo através da interface EmissionModelStrategy.Non-Invasive Persistence (Isolamento de Domínio): As tabelas oficiais do sistema (cma_gas_stations e gas_station_emissions) mantêm-se como fontes da verdade de leitura. Todos os resultados de simulações, deltas e variações são gravados exclusivamente na tabela dedicada scientific_model_results.Dynamic Orchestration Engine: O serviço StationEmissionsEngine descobre automaticamente todas as implementações ativas no contexto Spring e as executa em lote.Feature Toggles via Configuration: Cada modelo científico possui governança individual via application.properties utilizando a anotação @ConditionalOnProperty, permitindo ativar ou desativar simulações sem alteração ou recompilação de código.2. Estrutura de Pacotes e ComponentesPlaintextsrc/main/java/com/example/teste/
+# Technical Documentation: Extensible Framework of Scientific Emission Models (SCIENTIFIC_MODELS_FRAMEWORK.md)
+
+## 1. Overview and Architecture Principles
+
+The Extensible Framework of Scientific Emission Models was developed to allow the integration, parallel execution and comparison of multiple scientific articles and methodologies for estimating Volatile Organic Compounds (VOCs) at fuel stations, without compromising the application's core domain entities or tables.
+
+### Fundamental Design Principles
+
+**Strategy Pattern:** Complete abstraction of the calculation through the `EmissionModelStrategy` interface.
+
+**Non-Invasive Persistence (Domain Isolation):** The system's official tables (`cma_gas_stations` and `gas_station_emissions`) remain the read sources of truth. All simulation results, deltas and variations are saved exclusively in the dedicated `scientific_model_results` table.
+
+**Dynamic Orchestration Engine:** The `StationEmissionsEngine` service automatically discovers all active implementations in the Spring context and executes them in batches.
+
+**Feature Toggles via Configuration:** Each scientific model has individual governance via `application.properties` using the `@ConditionalOnProperty` annotation, allowing simulations to be enabled or disabled without code changes or recompilation.
+
+## 2. Package and Component Structure
+
+```
+src/main/java/com/example/emissionsCalculator/
 └── scientific/
-└── vocGasStation/
-├── engine/
-│   ├── EmissionModelStrategy.java
-│   └── StationEmissionsEngine.java
-├── entity/
-│   └── ScientificModelResult.java
-├── repository/
-│   └── ScientificModelResultRepository.java
-└── models/
-└── CetesbEmissionModel.java
-3. Modelo de Dados (Tabela scientific_model_results)A tabela foi projetada para atuar como um repositório central de séries temporais de simulações experimentais.ColunaTipo SQLDescriçãoidBIGINT (PK)Chave primária autoincrementável do registro experimental.gas_station_idBIGINTIdentificador do posto de combustível da CMA analisado.model_nameVARCHAR(100)Nome/código do modelo científico (ex: CETESB_2015_REFUELING).calculation_timestampTIMESTAMPCarimbo de data e hora em que a simulação foi executada.temperature_celsiusDOUBLE PRECISIONTemperatura ambiente (°C) registrada no momento do cálculo.gasoline_throughput_litersDOUBLE PRECISIONVolume diário de gasolina considerado no modelo ($L$).ethanol_throughput_litersDOUBLE PRECISIONVolume diário de etanol considerado no modelo ($L$).baseline_voc_kgDOUBLE PRECISIONEmissão de VOCs da base oficial de referência EPA AP-42 ($kg$).refueling_voc_kgDOUBLE PRECISIONEmissão adicional de VOCs calculada pelo artigo científico ($kg$).calculated_total_voc_kgDOUBLE PRECISIONEmissão total reestimada pelo modelo ($Baseline + Refueling$).delta_voc_kgDOUBLE PRECISIONDiferença absoluta em massa de VOCs em relação à base ($kg$).delta_percentageDOUBLE PRECISIONVariação percentual ($Status\ \% = \frac{Delta}{Baseline} \times 100$).4. Código-Fonte Completo da Infraestrutura4.1. Interface Strategy (EmissionModelStrategy.java)Javapackage com.example.emissionsCalculator.scientific.vocGasStation.engine;
+    └── vocGasStation/
+        ├── engine/
+        │   ├── EmissionModelStrategy.java
+        │   └── StationEmissionsEngine.java
+        ├── entity/
+        │   └── ScientificModelResult.java
+        ├── repository/
+        │   └── ScientificModelResultRepository.java
+        └── models/
+            └── CetesbEmissionModel.java
+```
+
+## 3. Data Model (Table `scientific_model_results`)
+
+The table was designed to act as a central repository of experimental simulation time series.
+
+| Column | SQL Type | Description |
+| :---- | :---- | :---- |
+| `id` | BIGINT (PK) | Auto-incrementing primary key of the experimental record. |
+| `gas_station_id` | BIGINT | Identifier of the CMA fuel station analysed. |
+| `model_name` | VARCHAR(100) | Name/code of the scientific model (e.g. `CETESB_2015_REFUELING`). |
+| `calculation_timestamp` | TIMESTAMP | Date and time stamp of when the simulation was executed. |
+| `temperature_celsius` | DOUBLE PRECISION | Ambient temperature (°C) recorded at the time of calculation. |
+| `gasoline_throughput_liters` | DOUBLE PRECISION | Daily petrol volume considered in the model ($L$). |
+| `ethanol_throughput_liters` | DOUBLE PRECISION | Daily ethanol volume considered in the model ($L$). |
+| `baseline_voc_kg` | DOUBLE PRECISION | VOC emissions from the official EPA AP-42 reference base ($kg$). |
+| `refueling_voc_kg` | DOUBLE PRECISION | Additional VOC emissions calculated by the scientific article ($kg$). |
+| `calculated_total_voc_kg` | DOUBLE PRECISION | Re-estimated total emissions from the model ($Baseline + Refueling$). |
+| `delta_voc_kg` | DOUBLE PRECISION | Absolute difference in VOC mass relative to the base ($kg$). |
+| `delta_percentage` | DOUBLE PRECISION | Percentage variation ($Status\ \% = \frac{Delta}{Baseline} \times 100$). |
+
+## 4. Complete Infrastructure Source Code
+
+### 4.1. Strategy Interface (EmissionModelStrategy.java)
+
+```java
+package com.example.emissionsCalculator.scientific.vocGasStation.engine;
 
 import com.example.emissionsCalculator.entity.gasEmissions.GasStationEmission;
 import com.example.emissionsCalculator.entity.gasStation.CmaGasStation;
@@ -20,26 +65,31 @@ import com.example.emissionsCalculator.scientific.vocGasStation.entity.Scientifi
 import java.util.List;
 
 /**
-* <b>O que é:</b> Contrato universal para estratégias científicas de cálculo de emissões.
-* <b>Para que serve:</b> Padronizar a assinatura de entrada e saída para qualquer artigo científico integrado.
-  */
-  public interface EmissionModelStrategy {
+ * <b>What it is:</b> Universal contract for scientific emission calculation strategies.
+ * <b>What it is for:</b> Standardising the input and output signature for any integrated scientific article.
+ */
+public interface EmissionModelStrategy {
 
-  /**
-    * Retorna o nome identificador do modelo científico.
-      */
-      String getModelName();
+    /**
+     * Returns the identifier name of the scientific model.
+     */
+    String getModelName();
 
-  /**
-    * Executa o cálculo experimental para uma coleção de postos de combustível.
-      */
-      List<ScientificModelResult> calculate(
-      List<CmaGasStation> stations,
-      HourlyWeatherRecord weather,
-      List<GasStationEmission> baselineEmissions
-      );
-      }
-      4.2. Entidade de Persistência (ScientificModelResult.java)Javapackage com.example.emissionsCalculator.scientific.vocGasStation.entity;
+    /**
+     * Runs the experimental calculation for a collection of fuel stations.
+     */
+    List<ScientificModelResult> calculate(
+            List<CmaGasStation> stations,
+            HourlyWeatherRecord weather,
+            List<GasStationEmission> baselineEmissions
+    );
+}
+```
+
+### 4.2. Persistence Entity (ScientificModelResult.java)
+
+```java
+package com.example.emissionsCalculator.scientific.vocGasStation.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -47,58 +97,63 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
-* <b>O que é:</b> Entidade JPA para armazenamento dos resultados experimentais.
-* <b>Para que serve:</b> Gravar os cálculos de modelos científicos em uma estrutura dedicada sem alterar o domínio principal.
-  */
-  @Entity
-  @Table(name = "scientific_model_results", indexes = {
-  @Index(name = "idx_scientific_station_model", columnList = "gas_station_id, model_name, calculation_timestamp DESC")
-  })
-  @Getter
-  @Setter
-  @NoArgsConstructor
-  @AllArgsConstructor
-  @Builder
-  public class ScientificModelResult {
+ * <b>What it is:</b> JPA entity for storing experimental results.
+ * <b>What it is for:</b> Saving scientific model calculations in a dedicated structure without changing the core domain.
+ */
+@Entity
+@Table(name = "scientific_model_results", indexes = {
+        @Index(name = "idx_scientific_station_model", columnList = "gas_station_id, model_name, calculation_timestamp DESC")
+})
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class ScientificModelResult {
 
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-  @Column(name = "gas_station_id", nullable = false)
-  private Long gasStationId;
+    @Column(name = "gas_station_id", nullable = false)
+    private Long gasStationId;
 
-  @Column(name = "model_name", nullable = false, length = 100)
-  private String modelName;
+    @Column(name = "model_name", nullable = false, length = 100)
+    private String modelName;
 
-  @Column(name = "calculation_timestamp", nullable = false)
-  private LocalDateTime calculationTimestamp;
+    @Column(name = "calculation_timestamp", nullable = false)
+    private LocalDateTime calculationTimestamp;
 
-  @Column(name = "temperature_celsius")
-  private Double temperatureCelsius;
+    @Column(name = "temperature_celsius")
+    private Double temperatureCelsius;
 
-  @Column(name = "gasoline_throughput_liters")
-  private Double gasolineThroughputLiters;
+    @Column(name = "gasoline_throughput_liters")
+    private Double gasolineThroughputLiters;
 
-  @Column(name = "ethanol_throughput_liters")
-  private Double ethanolThroughputLiters;
+    @Column(name = "ethanol_throughput_liters")
+    private Double ethanolThroughputLiters;
 
-  @Column(name = "baseline_voc_kg", nullable = false)
-  private Double baselineVocKg;
+    @Column(name = "baseline_voc_kg", nullable = false)
+    private Double baselineVocKg;
 
-  @Column(name = "refueling_voc_kg", nullable = false)
-  private Double refuelingVocKg;
+    @Column(name = "refueling_voc_kg", nullable = false)
+    private Double refuelingVocKg;
 
-  @Column(name = "calculated_total_voc_kg", nullable = false)
-  private Double calculatedTotalVocKg;
+    @Column(name = "calculated_total_voc_kg", nullable = false)
+    private Double calculatedTotalVocKg;
 
-  @Column(name = "delta_voc_kg", nullable = false)
-  private Double deltaVocKg;
+    @Column(name = "delta_voc_kg", nullable = false)
+    private Double deltaVocKg;
 
-  @Column(name = "delta_percentage", nullable = false)
-  private Double deltaPercentage;
-  }
-  4.3. Repositório JPA (ScientificModelResultRepository.java)Javapackage com.example.emissionsCalculator.scientific.vocGasStation.repository;
+    @Column(name = "delta_percentage", nullable = false)
+    private Double deltaPercentage;
+}
+```
+
+### 4.3. JPA Repository (ScientificModelResultRepository.java)
+
+```java
+package com.example.emissionsCalculator.scientific.vocGasStation.repository;
 
 import com.example.emissionsCalculator.scientific.vocGasStation.entity.ScientificModelResult;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -113,7 +168,12 @@ public interface ScientificModelResultRepository extends JpaRepository<Scientifi
 
     List<ScientificModelResult> findByGasStationIdOrderByCalculationTimestampDesc(Long gasStationId);
 }
-4.4. Orquestrador do Framework (StationEmissionsEngine.java)Javapackage com.example.emissionsCalculator.scientific.vocGasStation.engine;
+```
+
+### 4.4. Framework Orchestrator (StationEmissionsEngine.java)
+
+```java
+package com.example.emissionsCalculator.scientific.vocGasStation.engine;
 
 import com.example.emissionsCalculator.entity.gasEmissions.GasStationEmission;
 import com.example.emissionsCalculator.entity.gasStation.CmaGasStation;
@@ -129,64 +189,84 @@ import java.util.List;
 import java.util.Map;
 
 /**
-* <b>O que é:</b> Motor orquestrador do framework de modelos científicos.
-* <b>Para que serve:</b> Injetar dinamicamente todas as estratégias ativas e gerenciar a execução isolada em lote.
-  */
-  @Slf4j
-  @Service
-  @RequiredArgsConstructor
-  public class StationEmissionsEngine {
+ * <b>What it is:</b> Orchestrator engine of the scientific models framework.
+ * <b>What it is for:</b> Dynamically injecting all active strategies and managing isolated batch execution.
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class StationEmissionsEngine {
 
-  private final List<EmissionModelStrategy> activeStrategies;
-  private final ScientificModelResultRepository resultRepository;
+    private final List<EmissionModelStrategy> activeStrategies;
+    private final ScientificModelResultRepository resultRepository;
 
-  public void runExperimentalModels(
-  List<CmaGasStation> stations,
-  HourlyWeatherRecord weather,
-  Map<Long, GasStationEmission> baselineMap
-  ) {
-  if (activeStrategies.isEmpty()) {
-  log.info("ℹ️ Nenhum modelo científico experimental habilitado no ambiente.");
-  return;
-  }
+    public void runExperimentalModels(
+            List<CmaGasStation> stations,
+            HourlyWeatherRecord weather,
+            Map<Long, GasStationEmission> baselineMap
+    ) {
+        if (activeStrategies.isEmpty()) {
+            log.info("ℹ️ No experimental scientific model enabled in the environment.");
+            return;
+        }
 
-       log.info("🧪 Executando {} modelo(s) científico(s) ativo(s)...", activeStrategies.size());
+        log.info("🧪 Running {} active scientific model(s)...", activeStrategies.size());
 
-       List<GasStationEmission> baselineList = new ArrayList<>(baselineMap.values());
-       List<ScientificModelResult> resultsToSave = new ArrayList<>();
+        List<GasStationEmission> baselineList = new ArrayList<>(baselineMap.values());
+        List<ScientificModelResult> resultsToSave = new ArrayList<>();
 
-       for (EmissionModelStrategy strategy : activeStrategies) {
-           log.info("▶️ Processando estratégia: [{}]", strategy.getModelName());
-           List<ScientificModelResult> modelResults = strategy.calculate(stations, weather, baselineList);
-           resultsToSave.addAll(modelResults);
-       }
+        for (EmissionModelStrategy strategy : activeStrategies) {
+            log.info("▶️ Processing strategy: [{}]", strategy.getModelName());
+            List<ScientificModelResult> modelResults = strategy.calculate(stations, weather, baselineList);
+            resultsToSave.addAll(modelResults);
+        }
 
-       if (!resultsToSave.isEmpty()) {
-           resultRepository.saveAll(resultsToSave);
-           log.info("✅ Total de {} resultados salvos na tabela 'scientific_model_results'!", resultsToSave.size());
-       }
-  }
-  }
-5. Governança e Configuração (application.properties)A ativação de cada modelo é gerenciada de forma declarativa:Properties# Habilita o modelo da CETESB (2015) para cálculo de perdas no abastecimento
-   scientific.model.cetesb2015.enabled=true
+        if (!resultsToSave.isEmpty()) {
+            resultRepository.saveAll(resultsToSave);
+            log.info("✅ Total of {} results saved in the 'scientific_model_results' table!", resultsToSave.size());
+        }
+    }
+}
+```
 
-# Exemplo para novos modelos futuros:
+## 5. Governance and Configuration (application.properties)
+
+Each model's activation is managed declaratively:
+
+```properties
+# Enables the CETESB model (2015) for calculating refuelling losses
+scientific.model.cetesb2015.enabled=true
+
+# Example for future new models:
 # scientific.model.european_stage2.enabled=false
-6. Consultas SQL de Auditoria e AnáliseAgrupamento por Lote de SimulaçãoSQLSELECT
-   calculation_timestamp,
-   model_name,
-   COUNT(*) AS total_postos_processados
-   FROM scientific_model_results
-   GROUP BY calculation_timestamp, model_name
-   ORDER BY calculation_timestamp DESC;
-   Consulta da Última Simulação ExecutadaSQLSELECT
-   gas_station_id,
-   model_name,
-   baseline_voc_kg AS base_epa_kg,
-   refueling_voc_kg AS acrescimo_abastecimento_kg,
-   calculated_total_voc_kg AS total_cetesb_kg,
-   ROUND(delta_percentage::numeric, 2) || '%' AS aumento_percentual,
-   calculation_timestamp
-   FROM scientific_model_results
-   WHERE calculation_timestamp = (SELECT MAX(calculation_timestamp) FROM scientific_model_results)
-   ORDER BY gas_station_id ASC;
+```
+
+## 6. Audit and Analysis SQL Queries
+
+### Grouping by Simulation Batch
+
+```sql
+SELECT
+    calculation_timestamp,
+    model_name,
+    COUNT(*) AS total_stations_processed
+FROM scientific_model_results
+GROUP BY calculation_timestamp, model_name
+ORDER BY calculation_timestamp DESC;
+```
+
+### Latest Simulation Query
+
+```sql
+SELECT
+    gas_station_id,
+    model_name,
+    baseline_voc_kg AS base_epa_kg,
+    refueling_voc_kg AS refueling_increase_kg,
+    calculated_total_voc_kg AS cetesb_total_kg,
+    ROUND(delta_percentage::numeric, 2) || '%' AS percentage_increase,
+    calculation_timestamp
+FROM scientific_model_results
+WHERE calculation_timestamp = (SELECT MAX(calculation_timestamp) FROM scientific_model_results)
+ORDER BY gas_station_id ASC;
+```

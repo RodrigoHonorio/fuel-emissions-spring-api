@@ -15,9 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * <b>O que é:</b> Serviço de ingestão e sincronização de dados meteorológicos.
- * <b>Para que serve:</b> Consultar a Open-Meteo API para os próximos 16 dias (384 horas) e salvar/atualizar os registos na base de dados.
- * <b>De onde veio:</b> Chamada à Open-Meteo API pública via RestClient.
+ * <b>What it is:</b> Service of ingestion e synchronisation of data weather.
+ * <b>What it is for:</b> Querying the Open-Meteo API for the next 16 days (384 hours) and saving/updating the records in the database.
+ * <b>Where it came from:</b> Call to the public Open-Meteo API via RestClient.
  */
 @Slf4j
 @Service
@@ -27,12 +27,12 @@ public class WeatherIngestionService {
     private final HourlyWeatherRecordRepository repository;
     private final RestClient restClient = RestClient.create();
 
-    /** Coordenadas centrais da Grande Londres. */
+    /** Central coordinates of Greater London. */
     private static final String LATITUDE = "51.5074";
     private static final String LONGITUDE = "-0.1278";
     private static final String LOCATION_NAME = "Greater London";
 
-    /** Endpoint da Open-Meteo configurado para 16 dias de previsão hora a hora. */
+    /** Open-Meteo endpoint configured for 16 days of hour-by-hour forecast. */
     private static final String OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast" +
             "?latitude=" + LATITUDE +
             "&longitude=" + LONGITUDE +
@@ -40,13 +40,13 @@ public class WeatherIngestionService {
             "&forecast_days=16";
 
     /**
-     * <b>O que é:</b> Método principal de sincronização meteorológica.
-     * <b>Para que serve:</b> Fazer o download das 384 horas de dados e atualizar/inserir no PostgreSQL.
-     * @return Quantidade de registos horários processados com sucesso.
+     * <b>What it is:</b> Method main of weather synchronisation.
+     * <b>What it is for:</b> Fazer o download of the 384 hours of data e atualizar/inserir no PostgreSQL.
+     * @return Quantidade of records hourly processed successfully.
      */
     @Transactional
     public int syncWeatherForecast() {
-        log.info("⏳ A obter dados de previsão meteorológica da Open-Meteo para {}...", LOCATION_NAME);
+        log.info("⏳ Fetching Open-Meteo weather forecast data for {}...", LOCATION_NAME);
 
         try {
             OpenMeteoResponseDTO response = restClient.get()
@@ -55,7 +55,7 @@ public class WeatherIngestionService {
                     .body(OpenMeteoResponseDTO.class);
 
             if (response == null || response.hourly() == null || response.hourly().time() == null) {
-                log.warn("⚠️ Resposta nula ou vazia recebida da Open-Meteo API.");
+                log.warn("⚠️ Response null or empty received of the Open-Meteo API.");
                 return 0;
             }
 
@@ -67,7 +67,7 @@ public class WeatherIngestionService {
             for (int i = 0; i < times.size(); i++) {
                 LocalDateTime forecastTimestamp = LocalDateTime.parse(times.get(i), formatter);
 
-                // Upsert: Procura se a hora já existe; se não existir, cria uma nova
+                // Upsert: Look up if a hour already exists; if it does not exist, creates a new
                 HourlyWeatherRecord record = repository
                         .findByLocationNameAndForecastTimestamp(LOCATION_NAME, forecastTimestamp)
                         .orElse(HourlyWeatherRecord.builder()
@@ -86,12 +86,12 @@ public class WeatherIngestionService {
             }
 
             repository.saveAll(recordsToSave);
-            log.info("✅ Sincronização meteorológica concluída! {} horas de dados de clima atualizados no banco.", recordsToSave.size());
+            log.info("✅ Weather synchronisation completed! {} hours of data of clima updated in the database.", recordsToSave.size());
             return recordsToSave.size();
 
         } catch (Exception e) {
-            log.error("❌ Erro ao sincronizar dados meteorológicos: {}", e.getMessage(), e);
-            throw new RuntimeException("Falha na sincronização meteorológica: " + e.getMessage());
+            log.error("❌ Error while synchronising data weather: {}", e.getMessage(), e);
+            throw new RuntimeException("Failure in the weather synchronisation: " + e.getMessage());
         }
     }
 

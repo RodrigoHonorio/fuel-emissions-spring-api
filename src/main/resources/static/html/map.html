@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt" class="h-full">
+<html lang="en-GB" class="h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Análise Espacial - London Emissions</title>
+    <title>Analysis Espacial - London Emissions</title>
 
-    <!-- GUARDIÃO DE SESSÃO -->
+    <!-- SESSION GUARD -->
     <script>
         if (!localStorage.getItem('jwt_token')) {
             window.location.replace('/index.html');
@@ -20,7 +20,7 @@
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-    <!-- CSS Específico do Mapa -->
+    <!-- Map-specific CSS -->
     <link rel="stylesheet" href="/css/map.css">
 
     <script>
@@ -55,13 +55,13 @@
                     London Emissions & Air Quality
                     <span class="text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-400 border border-brand-500/30">GIS Pro</span>
                 </h1>
-                <p class="text-xs text-slate-400">Análise Espacial de Emissões</p>
+                <p class="text-xs text-slate-400">Analysis Espacial of Emissions</p>
             </div>
         </div>
     </div>
 
     <div class="flex items-center space-x-3">
-        <button onclick="logout()" title="Terminar Sessão" class="flex items-center space-x-2 bg-rose-600/25 hover:bg-rose-600 text-rose-300 hover:text-white px-3.5 py-2 rounded-lg text-xs font-medium border border-rose-500/30 transition">
+        <button onclick="logout()" title="Terminar Session" class="flex items-center space-x-2 bg-rose-600/25 hover:bg-rose-600 text-rose-300 hover:text-white px-3.5 py-2 rounded-lg text-xs font-medium border border-rose-500/30 transition">
             <i class="fa-solid fa-right-from-bracket"></i>
             <span>Sair</span>
         </button>
@@ -75,7 +75,7 @@
     <aside class="w-72 bg-slate-800/90 border-r border-slate-700 flex flex-col justify-between z-10 shrink-0">
         <div class="p-4 space-y-6 overflow-y-auto flex-1">
             <div>
-                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Módulos Principais</p>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Modules Principais</p>
                 <nav class="space-y-1">
                     <a href="/html/dashboard.html" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-700/60 hover:text-white">
                         <i class="fa-solid fa-chart-pie w-5 text-center"></i>
@@ -83,11 +83,11 @@
                     </a>
                     <a href="/html/petrol-stations.html" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-700/60 hover:text-white">
                         <i class="fa-solid fa-gas-pump w-5 text-center"></i>
-                        <span>Postos CMA & OSM</span>
+                        <span>Stations CMA & OSM</span>
                     </a>
                     <a href="/html/map.html" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition bg-brand-600 text-white shadow-lg shadow-brand-600/20">
                         <i class="fa-solid fa-map-location-dot w-5 text-center"></i>
-                        <span>Análise Espacial</span>
+                        <span>Analysis Espacial</span>
                     </a>
                 </nav>
             </div>
@@ -98,11 +98,11 @@
     <main class="flex-1 bg-slate-950 p-6 overflow-y-auto flex flex-col">
         <div id="map-fullscreen-wrapper" class="bg-slate-900 p-5 rounded-2xl border border-slate-800 flex flex-col relative flex-1 min-h-[500px]">
             <div class="flex items-center justify-between mb-3 shrink-0">
-                <h3 class="text-base font-bold text-white">Mapa Cartográfico de Londres (Boroughs, Postos e Estações)</h3>
+                <h3 class="text-base font-bold text-white">Cartographic Map of London (Boroughs, Petrol Stations and Air Quality Stations)</h3>
                 <span class="text-xs text-slate-400">Leaflet Engine</span>
             </div>
 
-            <!-- Elemento do Mapa -->
+            <!-- Elemento do Map -->
             <div id="map" class="w-full flex-1 rounded-xl z-0 relative min-h-[450px]"></div>
 
             <!-- PAINEL DE CONTROLOS FLUTUANTE -->
@@ -114,9 +114,9 @@
                     </button>
                 </div>
 
-                <!-- Seletor de Tipos de Mapa -->
+                <!-- Seletor of Types of Map -->
                 <div>
-                    <label class="block font-semibold text-slate-400 mb-1">Estilo do Mapa</label>
+                    <label class="block font-semibold text-slate-400 mb-1">Map Style</label>
                     <select id="mapStyleSelect" onchange="changeMapStyle(this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500">
                         <option value="streets">OpenStreetMap Standard</option>
                         <option value="dark">CartoDB Dark Matter</option>
@@ -124,33 +124,33 @@
                     </select>
                 </div>
 
-                <!-- Alternância de Camadas -->
+                <!-- Layer Switching -->
                 <div class="space-y-1.5 border-t border-slate-700 pt-2">
                     <label class="flex items-center space-x-2 cursor-pointer">
                         <input type="checkbox" id="toggleHeatmap" checked onchange="toggleLayer('heatmap')" class="rounded border-slate-700 text-emerald-600 focus:ring-0">
-                        <span>Heatmap de Poluição (VOC)</span>
+                        <span>Pollution Heatmap (VOC)</span>
                     </label>
                     <label class="flex items-center space-x-2 cursor-pointer">
                         <input type="checkbox" id="toggleHotspots" checked onchange="toggleLayer('hotspots')" class="rounded border-slate-700 text-rose-600 focus:ring-0">
-                        <span>Pontos Críticos (Hotspots)</span>
+                        <span>Critical Points (Hotspots)</span>
                     </label>
                     <label class="flex items-center space-x-2 cursor-pointer">
                         <input type="checkbox" id="toggleFuel" checked onchange="toggleLayer('fuel')" class="rounded border-slate-700 text-amber-600 focus:ring-0">
-                        <span>Postos de Combustível (Severidade)</span>
+                        <span>Stations of Fuel (Severity)</span>
                     </label>
                     <label class="flex items-center space-x-2 cursor-pointer">
                         <input type="checkbox" id="toggleAir" checked onchange="toggleLayer('air')" class="rounded border-slate-700 text-sky-600 focus:ring-0">
-                        <span>Estações de Qualidade do Ar</span>
+                        <span>Air Quality Stations</span>
                     </label>
                     <label class="flex items-center space-x-2 cursor-pointer">
                         <input type="checkbox" id="toggleBoroughs" checked onchange="toggleLayer('boroughs')" class="rounded border-slate-700 text-emerald-600 focus:ring-0">
-                        <span>Mostrar Distritos (Boroughs)</span>
+                        <span>Mostrar Boroughs (Boroughs)</span>
                     </label>
                 </div>
 
-                <!-- Rosa dos Ventos -->
+                <!-- Rosa of the Ventos -->
                 <div class="border-t border-slate-700 pt-2 flex items-center justify-between">
-                    <span class="font-semibold text-slate-400">Rosa dos Ventos:</span>
+                    <span class="font-semibold text-slate-400">Rosa of the Ventos:</span>
                     <div class="flex items-center space-x-1.5 bg-slate-800 px-2 py-1 rounded-lg border border-slate-700">
                         <i class="fa-solid fa-compass text-emerald-400 animate-spin-slow"></i>
                         <span class="font-bold text-amber-400">NW (14 km/h)</span>
@@ -161,13 +161,13 @@
     </main>
 </div>
 
-<!-- Leaflet JS Principal -->
+<!-- Leaflet JS Main -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<!-- Leaflet Heatmap Plugin (Carregado obrigatoriamente DEPOIS do Leaflet) -->
+<!-- Leaflet Heatmap Plugin (Loaded mandatorily AFTER Leaflet) -->
 <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
 
-<!-- JS Específico do Mapa -->
+<!-- Map-specific JS -->
 <script src="/js/map.js"></script>
 </body>
 </html>

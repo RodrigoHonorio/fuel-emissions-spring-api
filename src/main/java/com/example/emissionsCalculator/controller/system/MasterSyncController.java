@@ -23,7 +23,7 @@ public class MasterSyncController {
             String report = masterDataSyncService.executeFullDataPipeline();
             return ResponseEntity.ok(report);
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Erro ao executar carga completa: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Error running the full load: " + e.getMessage());
         }
     }
 
@@ -35,7 +35,7 @@ public class MasterSyncController {
         } catch (Exception e) {
             Map<String, Object> errorReport = new HashMap<>();
             errorReport.put("status", "ERROR");
-            errorReport.put("message", "Erro ao executar carga completa: " + e.getMessage());
+            errorReport.put("message", "Error running the full load: " + e.getMessage());
             return ResponseEntity.internalServerError().body(errorReport);
         }
     }

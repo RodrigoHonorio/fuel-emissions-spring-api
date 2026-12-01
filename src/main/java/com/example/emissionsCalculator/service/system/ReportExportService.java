@@ -17,10 +17,10 @@ public class ReportExportService {
     public void writeScientificResultsCsv(PrintWriter writer) {
         List<ScientificModelResult> results = resultRepository.findAll();
 
-        // Cabeçalho do CSV
-        writer.println("ID,Posto ID,Modelo,Timestamp,Temperatura (C),Gasolina (L),Etanol (L),Baseline VOC (kg),Refueling VOC (kg),Total VOC (kg),Delta VOC (kg),Delta (%)");
+        // CSV header
+        writer.println("ID,Station ID,Modelo,Timestamp,Temperatura (C),Gasolina (L),Etanol (L),Baseline VOC (kg),Refueling VOC (kg),Total VOC (kg),Delta VOC (kg),Delta (%)");
 
-        // Linhas de dados
+        // Linhas of data
         for (ScientificModelResult r : results) {
             writer.printf("%d,%d,%s,%s,%.2f,%.2f,%.2f,%.4f,%.4f,%.4f,%.4f,%.2f%%\n",
                     r.getId(),

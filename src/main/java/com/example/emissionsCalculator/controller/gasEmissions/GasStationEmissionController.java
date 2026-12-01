@@ -27,10 +27,10 @@ public class GasStationEmissionController {
         try {
             emissionsService.calculateEmissionsForCurrentHour();
             return ResponseEntity.status(HttpStatus.ACCEPTED)
-                    .body("Cálculo de emissões iniciado em segundo plano com sucesso.");
+                    .body("Emissions calculation started in the background successfully.");
         } catch (Exception e) {
             return ResponseEntity.internalServerError()
-                    .body("Erro ao iniciar o cálculo de emissões: " + e.getMessage());
+                    .body("Error starting the emissions calculation: " + e.getMessage());
         }
     }
 

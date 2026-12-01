@@ -6,17 +6,17 @@ import com.example.emissionsCalculator.entity.gasEmissions.GasStationEmission;
 import java.time.LocalDateTime;
 
 /**
- * <b>O que é:</b> Calculador físico-químico isolado para emissões evaporativas.
- * <b>Para que serve:</b> Executar as equações matemáticas da EPA AP-42 sem acoplamento com a camada de serviço do Spring.
+ * <b>What it is:</b> Isolated physico-chemical calculator for evaporative emissions.
+ * <b>What it is for:</b> Running the EPA AP-42 mathematical equations without coupling to the Spring service layer.
  */
 public class EvaporativeEmissionsCalculator {
 
     private EvaporativeEmissionsCalculator() {
-        // Construtor privado para classe utilitária
+        // Private constructor for a utility class
     }
 
     /**
-     * Calcula a Pressão Verdadeira de Vapor (kPa) via equação adaptada de Antoine.
+     * Calculates the True Vapour Pressure (kPa) via the adapted Antoine equation.
      */
     public static double calculateTrueVaporPressure(double temperatureCelsius) {
         return EmissionModelConstants.ANTOINE_BASE_MULTIPLIER.getValue()
@@ -24,7 +24,7 @@ public class EvaporativeEmissionsCalculator {
     }
 
     /**
-     * Calcula o Fator de Emissão por Evaporação (g/L).
+     * Calcula o Fator of Emission by Evaporation (g/L).
      */
     public static double calculateEmissionFactor(double temperatureCelsius, double trueVaporPressure) {
         double tempKelvin = temperatureCelsius + EmissionModelConstants.CELSIUS_TO_KELVIN_OFFSET.getValue();
@@ -34,7 +34,7 @@ public class EvaporativeEmissionsCalculator {
     }
 
     /**
-     * Instancia e calcula o objeto GasStationEmission para um determinado posto de combustível.
+     * Instantiates and calculates the GasStationEmission object for a given fuel station.
      */
     public static GasStationEmission calculateForStation(long stationId,
                                                          double tempC,

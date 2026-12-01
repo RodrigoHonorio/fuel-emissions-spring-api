@@ -8,8 +8,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * <b>O que é:</b> Repositório JPA para a entidade HourlyAirQualityRecord.
- * <b>Para que serve:</b> Persistência e busca de séries temporais de poluição.
+ * <b>What it is:</b> JPA repository for the HourlyAirQualityRecord entity.
+ * <b>What it is for:</b> Persistence and retrieval of pollution time series.
  */
 @Repository
 public interface HourlyAirQualityRecordRepository extends JpaRepository<HourlyAirQualityRecord, Long> {

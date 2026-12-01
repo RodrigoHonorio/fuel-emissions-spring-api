@@ -3,8 +3,8 @@ package com.example.emissionsCalculator.dto.gasEmissions;
 import java.time.LocalDateTime;
 
 /**
- * <b>O que é:</b> Record DTO de resposta para exibição dos cálculos de emissão.
- * <b>Para que serve:</b> Transferir os dados de emissão calculados para o frontend ou Swagger.
+ * <b>What it is:</b> Response record DTO for displaying emission calculations.
+ * <b>What it is for:</b> Transferring the calculated emission data to the frontend or Swagger.
  */
 public record GasStationEmissionResponseDTO(
         Long id,

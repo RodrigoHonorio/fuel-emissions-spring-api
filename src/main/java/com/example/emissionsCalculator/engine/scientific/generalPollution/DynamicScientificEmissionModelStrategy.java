@@ -50,7 +50,7 @@ public class DynamicScientificEmissionModelStrategy implements EmissionModelStra
         double humidity = (weather != null && weather.getRelativeHumidityPercentage() != null)
                 ? weather.getRelativeHumidityPercentage() : 60.0;
 
-        // Contexto com todas as variáveis que as fórmulas MVEL possam necessitar
+        // Context with all variables the MVEL formulas may need
         Map<String, Object> contextVariables = new HashMap<>();
         contextVariables.put("temperature_celsius", tempC);
         contextVariables.put("wind_speed_kmh", windSpeed);
@@ -69,7 +69,7 @@ public class DynamicScientificEmissionModelStrategy implements EmissionModelStra
                     continue;
                 }
 
-                // Limpeza preventiva de sintaxe corrompida comum em imports antigos
+                // Preventive cleanup of corrupted syntax common in old imports
                 String formula = rule.getMvelFormula().trim();
                 if (formula.endsWith(")\"")) {
                     formula = formula.substring(0, formula.length() - 2);
@@ -88,7 +88,7 @@ public class DynamicScientificEmissionModelStrategy implements EmissionModelStra
                     }
                 }
             } catch (Exception e) {
-                log.warn("⚠️ Regra ignorada por erro de sintaxe MVEL [ID: {}]: {}",
+                log.warn("⚠️ Rule skipped due to MVEL syntax error [ID: {}]: {}",
                         rule.getRuleId(), e.getMessage());
             }
         }

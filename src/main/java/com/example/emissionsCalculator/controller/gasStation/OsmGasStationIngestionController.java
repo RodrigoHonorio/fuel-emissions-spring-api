@@ -8,32 +8,32 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * <b>O que é:</b> Controlador REST de sincronização de postos do OpenStreetMap (OSM)[cite: 24].
- * <b>Para que serve:</b> Expor o endpoint POST limpo sem parâmetros no Swagger para sincronização de postos de Londres[cite: 10, 15].
- * <b>De onde veio:</b> Spring MVC / OpenAPI Swagger UI[cite: 27].
+ * <b>What it is:</b> REST controller for synchronising OpenStreetMap (OSM) stations.
+ * <b>What it is for:</b> Exposing a clean parameterless POST endpoint in Swagger for synchronising London stations.
+ * <b>Where it came from:</b> Spring MVC / OpenAPI Swagger UI.
  */
 @RestController
 @RequestMapping("/api/gas-stations")
 @RequiredArgsConstructor
 public class OsmGasStationIngestionController {
 
-    /** Serviço de ingestão do OpenStreetMap[cite: 24]. */
+    /** OpenStreetMap ingestion service. */
     private final OsmGasStationIngestionService service;
 
     /**
-     * <b>O que é:</b> Endpoint de sincronização de Londres[cite: 10, 15].
-     * <b>Para que serve:</b> Disparar a busca no Overpass API por Bounding Box em Londres sem solicitar parâmetros no Swagger[cite: 10, 15, 24].
-     * <b>De onde veio:</b> Chamada HTTP POST no caminho `/api/gas-stations/sync`[cite: 10, 15].
+     * <b>What it is:</b> London synchronisation endpoint.
+     * <b>What it is for:</b> Triggering the Overpass API search by bounding box in London without requesting parameters in Swagger.
+     * <b>Where it came from:</b> HTTP POST call to the `/api/gas-stations/sync` path.
      *
-     * @return ResponseEntity com contagem de postos de Londres gravados.
+     * @return ResponseEntity with the count of London stations saved.
      */
     @PostMapping("/sync")
     public ResponseEntity<String> syncStations() {
         try {
             int count = service.syncOsmGasStationsForLondon();
-            return ResponseEntity.ok("Sincronização concluída com sucesso! " + count + " postos de Londres guardados na base de dados.");
+            return ResponseEntity.ok("Synchronisation completed successfully! " + count + " London stations saved in the database.");
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Erro ao sincronizar: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Error while synchronising: " + e.getMessage());
         }
     }
 }

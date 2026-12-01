@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 /**
- * <b>O que é:</b> Repositório JPA para a entidade HourlyWeatherRecord.
+ * <b>What it is:</b> JPA repository for the HourlyWeatherRecord entity.
  */
 @Repository
 public interface HourlyWeatherRecordRepository extends JpaRepository<HourlyWeatherRecord, Long> {

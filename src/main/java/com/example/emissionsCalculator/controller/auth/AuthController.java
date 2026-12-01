@@ -24,7 +24,7 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<String> register(@RequestBody RegisterRequest request) {
         if (userRepository.findByUsername(request.username()).isPresent()) {
-            return ResponseEntity.badRequest().body("Nome de utilizador já existe.");
+            return ResponseEntity.badRequest().body("Username already exists.");
         }
 
         User user = User.builder()
@@ -34,21 +34,21 @@ public class AuthController {
                 .build();
 
         userRepository.save(user);
-        return ResponseEntity.ok("Utilizador registado com sucesso!");
+        return ResponseEntity.ok("User registered successfully!");
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody AuthRequest request) {
-        // Procura o utilizador sem lançar exceção direta que rebente o servidor
+        // Look up the user without throwing an exception that would crash the server
         User user = userRepository.findByUsername(request.username()).orElse(null);
 
-        // Se o utilizador não existe ou a palavra-passe está errada, retorna 401 Unauthorized limpo
+        // If the user does not exist or the password is wrong, return a clean 401 Unauthorized
         if (user == null || !passwordEncoder.matches(request.password(), user.getPassword())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body("Utilizador ou palavra-passe inválidos.");
+                    .body("Invalid username or password.");
         }
 
-        // Se estiver tudo correto, gera o token e retorna com sucesso
+        // If everything is correct, generate the token and return it
         String token = jwtTokenProvider.createToken(user.getUsername(), user.getRole());
         return ResponseEntity.ok(new AuthResponse(token, user.getUsername(), user.getRole()));
     }

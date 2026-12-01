@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * <b>O que é:</b> Controlador REST para sincronização de dados meteorológicos.
- * <b>Para que serve:</b> Expor o endpoint POST para carregar e atualizar a série temporal de clima.
- * <b>De onde veio:</b> Spring MVC / Swagger UI.
+ * <b>What it is:</b> REST controller for synchronising weather data.
+ * <b>What it is for:</b> Exposing the POST endpoint to load and update the weather time series.
+ * <b>Where it came from:</b> Spring MVC / Swagger UI.
  */
 @RestController
 @RequestMapping("/api/weather-forecast")
@@ -20,18 +20,18 @@ public class WeatherIngestionController {
     private final WeatherIngestionService service;
 
     /**
-     * <b>O que é:</b> Endpoint de disparar a sincronização do clima.
-     * <b>Para que serve:</b> Baixar as 384 horas futuras de temperatura e acumular o histórico.
+     * <b>What it is:</b> Endpoint for triggering weather synchronisation.
+     * <b>What it is for:</b> Downloading the next 384 hours of temperature and accumulating the history.
      *
-     * @return ResponseEntity com mensagem do resultado da operação.
+     * @return ResponseEntity with the operation result message.
      */
     @PostMapping("/sync")
     public ResponseEntity<String> syncWeather() {
         try {
             int count = service.syncWeatherForecast();
-            return ResponseEntity.ok("Sincronização meteorológica concluída com sucesso! " + count + " registos de horas atualizados/salvos.");
+            return ResponseEntity.ok("Weather synchronisation completed successfully! " + count + " hourly records updated/saved.");
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Erro ao sincronizar dados do clima: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Error while synchronising weather data: " + e.getMessage());
         }
     }
 }

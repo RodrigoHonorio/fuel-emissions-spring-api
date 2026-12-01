@@ -30,47 +30,47 @@ public class MasterDataSyncService {
     private final SpatialHotspotService spatialHotspotService;
 
     public String executeFullDataPipeline() {
-        log.info("🚀 A iniciar a pipeline completa de sincronização do sistema...");
-        StringBuilder summary = new StringBuilder("=== RELATÓRIO DE EXECUÇÃO ===\n");
+        log.info("🚀 Starting a pipeline complete of synchronisation of the system...");
+        StringBuilder summary = new StringBuilder("=== REPORT DE EXECUTION ===\n");
 
         try {
             int boundaries = boundaryService.syncLondonBoundaries();
-            summary.append("1. Distritos de Londres: ").append(boundaries).append(" processados.\n");
+            summary.append("1. London boroughs: ").append(boundaries).append(" processed.\n");
 
             int cmaCount = cmaService.syncCmaGasStations();
-            summary.append("2. Postos CMA: ").append(cmaCount).append(" guardados.\n");
+            summary.append("2. Stations CMA: ").append(cmaCount).append(" saved.\n");
 
             int osmCount = osmService.syncOsmGasStationsForLondon();
-            summary.append("3. Postos OSM: ").append(osmCount).append(" guardados.\n");
+            summary.append("3. Stations OSM: ").append(osmCount).append(" saved.\n");
 
             int airStations = airQualityService.syncStations();
             int hourlyAirQualityCount = airQualityService.syncHourlyAirQualityPastWeek();
-            summary.append("4. Estações Qualidade Ar: ").append(airStations)
-                    .append(" (Registos horários 7 dias: ").append(hourlyAirQualityCount).append(").\n");
+            summary.append("4. Stations Qualidade Ar: ").append(airStations)
+                    .append(" (Records hourly 7 days: ").append(hourlyAirQualityCount).append(").\n");
 
             int weatherCount = weatherService.syncWeatherForecast();
-            summary.append("5. Dados de Clima: ").append(weatherCount).append(" registos atualizados.\n");
+            summary.append("5. Data of Clima: ").append(weatherCount).append(" records updated.\n");
 
             emissionsCalculatorService.calculateEmissionsForPastWeek();
-            summary.append("6. Cálculo de Emissões Históricas (7 dias): Concluído com sucesso.\n");
+            summary.append("6. Historical Emissions Calculation (7 days): Completed successfully.\n");
 
             scientificEmissionsEngine.executeCurrentHourModels();
-            summary.append("7. Modelos S.P.I.R.E (CETESB): Concluído com sucesso.\n");
+            summary.append("7. Modelos S.P.I.R.E (CETESB): Completed successfully.\n");
 
             int hotspotsCount = spatialHotspotService.generateAndSaveHotspots();
-            summary.append("8. Hotspots Espaciais Críticos: ").append(hotspotsCount).append(" detetados e gravados.\n");
+            summary.append("8. Critical Spatial Hotspots: ").append(hotspotsCount).append(" detected and saved.\n");
 
-            log.info("✅ Pipeline executada com sucesso!");
+            log.info("✅ Pipeline executed successfully!");
             return summary.toString();
 
         } catch (Exception e) {
-            log.error("❌ Falha crítica na pipeline de sincronização: ", e);
-            throw new RuntimeException("Erro ao executar pipeline master: " + e.getMessage(), e);
+            log.error("❌ Failure critical in the pipeline of synchronisation: ", e);
+            throw new RuntimeException("Error to the executar pipeline master: " + e.getMessage(), e);
         }
     }
 
     public Map<String, Object> executeFullPipelineMap() {
-        log.info("🚀 A iniciar a pipeline completa de sincronização do sistema (Formato JSON)...");
+        log.info("🚀 Starting a pipeline complete of synchronisation of the system (Format JSON)...");
         long startTime = System.currentTimeMillis();
         Map<String, Object> report = new HashMap<>();
 
@@ -90,7 +90,7 @@ public class MasterDataSyncService {
                 scientificEmissionsEngine.executeCurrentHourModels();
                 report.put("scientificModelsStatus", "SUCCESS");
             } catch (Exception e) {
-                log.warn("⚠️ Aviso: Falha nos modelos científicos: {}", e.getMessage());
+                log.warn("⚠️ Warning: Failure in the scientific models: {}", e.getMessage());
                 report.put("scientificModelsStatus", "FAILED: " + e.getMessage());
             }
 
@@ -106,12 +106,12 @@ public class MasterDataSyncService {
             report.put("weatherRecordsUpdated", weatherCount);
             report.put("spatialHotspotsDetected", hotspotsCount);
 
-            log.info("✅ Pipeline JSON executada com sucesso em {} ms!", executionTime);
+            log.info("✅ JSON pipeline executed successfully in {} ms!", executionTime);
             return report;
 
         } catch (Exception e) {
-            log.error("❌ Falha crítica na pipeline de sincronização JSON: ", e);
-            throw new RuntimeException("Erro ao executar pipeline master: " + e.getMessage(), e);
+            log.error("❌ Failure critical in the pipeline of synchronisation JSON: ", e);
+            throw new RuntimeException("Error to the executar pipeline master: " + e.getMessage(), e);
         }
     }
 }

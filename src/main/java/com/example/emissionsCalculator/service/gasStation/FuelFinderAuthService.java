@@ -15,44 +15,44 @@ import org.springframework.web.client.RestClient;
 import java.time.Instant;
 
 /**
- * <b>O que é:</b> Serviço de autenticação OAuth2 Client Credentials do GOV.UK Fuel Finder[cite: 23].
- * <b>Para que serve:</b> Obter e armazenar em cache tokens Bearer JWT válidos para requisições na API oficial do governo britânico[cite: 23].
- * <b>De onde veio:</b> Servidor OAuth2 do GOV.UK Fuel Finder Service (`/oauth/token`)[cite: 23, 26].
+ * <b>What it is:</b> OAuth2 Client Credentials authentication service for GOV.UK Fuel Finder.
+ * <b>What it is for:</b> Obtaining and caching valid Bearer tokens for requests to the official British government API.
+ * <b>Where it came from:</b> GOV.UK Fuel Finder Service OAuth2 server (`/oauth/token`).
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class FuelFinderAuthService {
 
-    /** RestClient do Spring Boot 3 para chamadas HTTP[cite: 24]. */
+    /** Spring Boot 3 RestClient for HTTP calls. */
     private final RestClient restClient = RestClient.create();
 
-    /** URL do servidor OAuth2 injetada do application.properties[cite: 23, 26]. */
+    /** OAuth2 server URL injected from application.properties. */
     @Value("${fuelfinder.api.auth-url}")
     private String authUrl;
 
-    /** Client ID oficial[cite: 23, 26]. */
+    /** Client ID official. */
     @Value("${fuelfinder.api.client-id}")
     private String clientId;
 
-    /** Client Secret oficial[cite: 23, 26]. */
+    /** Client Secret official. */
     @Value("${fuelfinder.api.client-secret}")
     private String clientSecret;
 
-    /** Scope das permissões[cite: 23, 26]. */
+    /** Scope of the permissions. */
     @Value("${fuelfinder.api.scope:fuelfinder.read}")
     private String scope;
 
-    /** Token armazenado em memória[cite: 23]. */
+    /** Token stored in memory. */
     private String cachedToken;
 
-    /** Timestamp de expiração do token ativo[cite: 23]. */
+    /** Expiry timestamp of the active token. */
     private Instant tokenExpiration;
 
     /**
-     * <b>O que é:</b> Obtenção de token de acesso[cite: 23].
-     * <b>Para que serve:</b> Retorna o token em cache se válido ou faz nova requisição OAuth2[cite: 23].
-     * <b>De onde veio:</b> Regra de negócio interna de autenticação[cite: 23].
+     * <b>What it is:</b> Access token retrieval.
+     * <b>What it is for:</b> Returns the cached token if valid, or makes a new OAuth2 request.
+     * <b>Where it came from:</b> Internal authentication business rule.
      *
      * @return String contendo o Bearer Access Token.
      */
@@ -61,7 +61,7 @@ public class FuelFinderAuthService {
             return cachedToken;
         }
 
-        log.info("🔑 A solicitar Token de Acesso OAuth2 ao Fuel Finder...");
+        log.info("🔑 A solicitar Token of Acesso OAuth2 to the Fuel Finder...");
 
         MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
         body.add("grant_type", "client_credentials");
@@ -82,21 +82,21 @@ public class FuelFinderAuthService {
                 long expiresIn = response.getExpiresIn();
                 this.tokenExpiration = Instant.now().plusSeconds(expiresIn);
 
-                log.info("✅ Token obtido com sucesso (expira em {}s).", expiresIn);
+                log.info("✅ Token obtained successfully (expires in {}s).", expiresIn);
                 return this.cachedToken;
             }
-            throw new RuntimeException("Resposta OAuth2 nula ou inválida.");
+            throw new RuntimeException("Null or invalid OAuth2 response.");
 
         } catch (HttpClientErrorException e) {
-            log.error("❌ Erro da API ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
-            throw new RuntimeException("Falha OAuth2: " + e.getResponseBodyAsString(), e);
+            log.error("❌ Error of the API ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
+            throw new RuntimeException("Failure OAuth2: " + e.getResponseBodyAsString(), e);
         } catch (Exception e) {
-            log.error("❌ Falha de ligação OAuth2: {}", e.getMessage());
-            throw new RuntimeException("Erro ao conectar ao servidor OAuth2: " + e.getMessage(), e);
+            log.error("❌ Failure of ligação OAuth2: {}", e.getMessage());
+            throw new RuntimeException("Error to the conectar to the servidor OAuth2: " + e.getMessage(), e);
         }
     }
 
-    /** DTO interno de resposta de Token[cite: 23]. */
+    /** DTO interno of response of Token. */
     @Data
     private static class TokenResponse {
         @JsonProperty("access_token")

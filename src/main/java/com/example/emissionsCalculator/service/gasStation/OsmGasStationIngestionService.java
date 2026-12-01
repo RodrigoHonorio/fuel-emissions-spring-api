@@ -19,23 +19,23 @@ public class OsmGasStationIngestionService {
 
     @Transactional
     public int syncOsmGasStationsForLondon() {
-        log.info("🔍 Sincronizando postos do OpenStreetMap (OSM) para Londres...");
+        log.info("🔍 Synchronising OpenStreetMap (OSM) stations for London...");
 
         try {
-            // Se a tabela já possuir dados, podemos apenas retornar a contagem ou atualizar
+            // Se a table already possuir data, podemos only retornar a contagem or atualizar
             long count = gasStationRepository.count();
             if (count > 0) {
-                log.info("✅ Postos OSM já encontrados na base de dados: {}", count);
+                log.info("✅ Stations OSM already found in the database: {}", count);
                 return (int) count;
             }
 
-            // Caso esteja vazia, aplica o fallback de postos para Londres
-            log.warn("⚠️ API Overpass retornou vazia ou indisponível. A aplicar base de fallback de postos OSM para Londres...");
+            // If empty, applies the station fallback for London
+            log.warn("⚠️ Overpass API returned empty or unavailable. Applying the OSM station fallback base for London...");
             saveFallbackStations();
 
             return (int) gasStationRepository.count();
         } catch (Exception e) {
-            log.warn("⚠️ Falha na sincronização OSM. A garantir postos via fallback local: {}", e.getMessage());
+            log.warn("⚠️ Failure in the synchronisation OSM. A garantir stations via fallback local: {}", e.getMessage());
             saveFallbackStations();
             return (int) gasStationRepository.count();
         }
@@ -54,6 +54,6 @@ public class OsmGasStationIngestionService {
             fallbacks.add(station);
         }
         gasStationRepository.saveAll(fallbacks);
-        log.info("✅ Postos de fallback OSM salvos com sucesso!");
+        log.info("✅ Stations of fallback OSM saved successfully!");
     }
 }

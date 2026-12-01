@@ -18,8 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * <b>O que é:</b> Serviço responsável pela lógica de negócio de importação de dados geográficos.
- * <b>Para que serve:</b> Conectar à API externa da ONS, buscar os polígonos de Londres e persisti-los no PostgreSQL.
+ * <b>What it is:</b> Service responsible for the business logic of geographic data import.
+ * <b>What it is for:</b> Connecting to the external ONS API, fetching the London polygons and persisting them in PostgreSQL.
  */
 @Slf4j
 @Service
@@ -33,10 +33,10 @@ public class LondonBoundaryIngestionService {
 
     @Transactional
     public int syncLondonBoundaries() {
-        log.info("⏳ Baixando limites geográficos de Londres via ONS API...");
+        log.info("⏳ Baixando limits geographic of London via ONS API...");
 
         try {
-            // Busca as configurações centralizadas no enum
+            // Busca as configuration centralizadas no enum
             LondonBoundaryApi apiConfig = LondonBoundaryApi.ONS_ARCGIS_DISTRICTS;
 
             OnsBoroughResponseDTO response = restClient.get()
@@ -52,7 +52,7 @@ public class LondonBoundaryIngestionService {
                     .body(OnsBoroughResponseDTO.class);
 
             if (response == null || response.features() == null || response.features().isEmpty()) {
-                log.warn("⚠️ Nenhum limite geográfico retornado pela API da ONS.");
+                log.warn("⚠️ No limit geographic retornado by the API of the ONS.");
                 return 0;
             }
 
@@ -64,7 +64,7 @@ public class LondonBoundaryIngestionService {
                     String boroughCode = feature.properties().boroughCode();
                     String boroughName = feature.properties().boroughName();
 
-                    // Converte o objeto de geometria em String JSON para salvar na coluna JSONB do banco
+                    // Converts the geometry object into a JSON String to save in the JSONB column of the database
                     String geometryJson = objectMapper.writeValueAsString(feature.geometry());
 
                     LondonBoundary boundary = repository.findByBoroughCode(boroughCode)
@@ -81,16 +81,16 @@ public class LondonBoundaryIngestionService {
             }
 
             repository.saveAll(boundariesToSave);
-            log.info("✅ Sincronização concluída com sucesso! {} distritos gravados.", boundariesToSave.size());
+            log.info("✅ Synchronisation completed successfully! {} boroughs saved.", boundariesToSave.size());
             return boundariesToSave.size();
 
         } catch (HttpClientErrorException e) {
-            log.error("❌ O ArcGIS/ONS respondeu com erro status {}. Detalhes: {}",
+            log.error("❌ O ArcGIS/ONS respondeu com error status {}. Detalhes: {}",
                     e.getStatusCode(), e.getResponseBodyAsString());
-            throw new RuntimeException("Erro retornado pelo ArcGIS: " + e.getResponseBodyAsString(), e);
+            throw new RuntimeException("Error retornado by the ArcGIS: " + e.getResponseBodyAsString(), e);
         } catch (Exception e) {
-            log.error("❌ Falha na ingestão dos limites geográficos de Londres: {}", e.getMessage(), e);
-            throw new RuntimeException("Erro na ingestão GeoJSON da ONS: " + e.getMessage(), e);
+            log.error("❌ Failure in the ingestion of the limits geographic of London: {}", e.getMessage(), e);
+            throw new RuntimeException("Error in the ingestion GeoJSON of the ONS: " + e.getMessage(), e);
         }
     }
 }

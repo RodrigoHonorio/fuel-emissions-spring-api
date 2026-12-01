@@ -8,8 +8,8 @@ import org.hibernate.type.SqlTypes;
 import java.time.LocalDateTime;
 
 /**
- * <b>O que é:</b> Entidade JPA para os limites geográficos dos distritos de Londres.
- * <b>Para que serve:</b> Persistir os polígonos GeoJSON dos 33 boroughs de Londres na tabela 'london_boundaries'.
+ * <b>What it is:</b> JPA entity for the geographic boundaries of the London boroughs.
+ * <b>What it is for:</b> Persisting the GeoJSON polygons of the 33 London boroughs in the 'london_boundaries' table.
  */
 @Entity
 @Table(name = "london_boundaries")

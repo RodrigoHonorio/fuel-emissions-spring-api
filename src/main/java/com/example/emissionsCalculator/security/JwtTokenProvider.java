@@ -11,7 +11,7 @@ import java.util.Date;
 public class JwtTokenProvider {
 
     private final Key key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
-    private final long validityInMilliseconds = 86400000; // 24 horas
+    private final long validityInMilliseconds = 86400000; // 24 hours
 
     public String createToken(String username, String role) {
         Claims claims = Jwts.claims().setSubject(username);

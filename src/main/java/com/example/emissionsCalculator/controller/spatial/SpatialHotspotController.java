@@ -16,7 +16,7 @@ public class SpatialHotspotController {
     private final SpatialHotspotService spatialHotspotService;
 
     /**
-     * Retorna todos os hotspots detetados no sistema em formato DTO.
+     * Returns all hotspots detected in the system in DTO format.
      */
     @GetMapping
     public ResponseEntity<List<HotspotResponseDTO>> getAllHotspots() {
@@ -25,7 +25,7 @@ public class SpatialHotspotController {
     }
 
     /**
-     * Retorna apenas os hotspots filtrados por nível de severidade (Ex: CRITICAL, WARNING, DANGER).
+     * Returns only the hotspots filtered by severity level (e.g. CRITICAL, WARNING, DANGER).
      */
     @GetMapping("/severity/{level}")
     public ResponseEntity<List<HotspotResponseDTO>> getHotspotsBySeverity(@PathVariable String level) {
@@ -34,7 +34,7 @@ public class SpatialHotspotController {
     }
 
     /**
-     * Retorna os hotspots filtrados por distrito (Borough).
+     * Returns the hotspots filtered by borough.
      */
     @GetMapping("/borough/{boroughCode}")
     public ResponseEntity<List<HotspotResponseDTO>> getHotspotsByBorough(@PathVariable String boroughCode) {
@@ -43,15 +43,15 @@ public class SpatialHotspotController {
     }
 
     /**
-     * Endpoint para forçar manualmente o recálculo e salvamento de novos hotspots espaciais.
+     * Endpoint for manually forcing the recalculation and saving of new spatial hotspots.
      */
     @PostMapping("/generate")
     public ResponseEntity<String> triggerHotspotGeneration() {
         try {
             int count = spatialHotspotService.generateAndSaveHotspots();
-            return ResponseEntity.ok("Geração manual de hotspots concluída com sucesso! Total gerado: " + count);
+            return ResponseEntity.ok("Manual hotspot generation completed successfully! Total generated: " + count);
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Erro ao gerar hotspots: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Error generating hotspots: " + e.getMessage());
         }
     }
 }

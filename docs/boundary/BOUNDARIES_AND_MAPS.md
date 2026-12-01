@@ -1,61 +1,61 @@
-# Documentação Técnica e Científica: Ingestão de Limites Territoriais e Cartografia Urbana (London Administrative Boundaries & Maps)
+# Technical and Scientific Documentation: Ingestion of Territorial Boundaries and Urban Cartography (London Administrative Boundaries & Maps)
 
 ---
 
-## 1. Visão Geral para Pesquisadores e Analistas Geográficos (Sem Necessidade de Programação)
+## 1. Overview for Geographic Researchers and Analysts (No Programming Required)
 
-### 1.1. Contexto e Origem dos Dados
-A análise espacial integrada de postos de combustível, medições de qualidade do ar e variáveis meteorológicas exige uma **estrutura cartográfica de referência**. Este módulo realiza a ingestão e estruturação dos limites administrativos oficiais da Região Metropolitana de Londres (*Greater London Boroughs*), obtidos a partir das bases abertas do **ONS (Office for National Statistics - Open Geography Portal)** e do **Ordnance Survey (OS Boundary-Line)**.
+### 1.1. Context and Data Source
+Integrated spatial analysis of fuel stations, air quality measurements and weather variables requires a **reference cartographic structure**. This module ingests and structures the official administrative boundaries of the Greater London region (*Greater London Boroughs*), obtained from the open databases of the **ONS (Office for National Statistics - Open Geography Portal)** and **Ordnance Survey (OS Boundary-Line)**.
 
-A delimitação precisa dos distritos (*boroughs*) e zonas censitárias permite agrupar dados pontuais (como coordenadas de postos ou estações) em polígonos territoriais oficiais para análises socioeconômicas e de impacto ambiental.
+Precise delimitation of boroughs and census zones allows point data (such as station coordinates) to be grouped into official territorial polygons for socio-economic and environmental impact analyses.
 
-### 1.2. Definição do Escopo Espacial e Sistemas de Projeção
-* **Sistema de Referência Espacial Nativo do UK:** British National Grid (EPSG:27700 / OSGB36), utilizado para projeções planares precisas em metros no Reino Unido.
-* **Sistema de Projeção Global Armazenado:** WGS 84 (EPSG:4326), padrão internacional em graus decimais para interoperabilidade com o ecossistema GPS, OpenStreetMap e APIs web.
-* **Resolução Cartográfica:** Limites poligonais simplificados para alta performance vetorial sem perda de precisão topológica regional.
+### 1.2. Spatial Scope Definition and Projection Systems
+* **UK Native Spatial Reference System:** British National Grid (EPSG:27700 / OSGB36), used for accurate planar projections in metres in the United Kingdom.
+* **Stored Global Projection System:** WGS 84 (EPSG:4326), the international default in decimal degrees for interoperability with the GPS ecosystem, OpenStreetMap and web APIs.
+* **Cartographic Resolution:** Simplified polygonal boundaries for high vector performance without loss of regional topological precision.
 
-### 1.3. Dicionário de Dados e Atributos Territoriais
-| Atributo / Campo | Definição Geográfica / Regulatória | Aplicação em Pesquisa |
+### 1.3. Data Dictionary and Territorial Attributes
+| Attribute / Field | Geographic / Regulatory Definition | Research Application |
 | :--- | :--- | :--- |
-| **GSS Code (`gss_code`)** | Código único padronizado pelo governo britânico (ex: `E09000001` para City of London). | Agrupamento estatístico (*Join*) com dados censitários e demográficos do ONS. |
-| **Borough Name (`name`)** | Nome oficial do distrito administrativo (ex: Westminster, Camden, Greenwich). | Categorização territorial e geração de relatórios por autoridade local. |
-| **Area ($km^2$) (`area_sqkm`)** | Área da superfície do polígono calculada em quilômetros quadrados. | Cálculo de densidade de postos por $km^2$ e vazão de emissões por área. |
-| **Geometry (`geometry`)** | Objeto geométrico vetorial do tipo `MultiPolygon` armazenado em formato geodésico. | Execução de consultas espaciais (*Point-in-Polygon*, *Buffer*, *Intersection*). |
+| **GSS Code (`gss_code`)** | Unique code standardised by the British government (e.g. `E09000001` for City of London). | Statistical grouping (*Join*) with ONS census and demographic data. |
+| **Borough Name (`name`)** | Official name of the administrative borough (e.g. Westminster, Camden, Greenwich). | Territorial categorisation and report generation by local authority. |
+| **Area ($km^2$) (`area_sqkm`)** | Surface area of the polygon calculated in square kilometres. | Calculation of station density per $km^2$ and emission flow per area. |
+| **Geometry (`geometry`)** | Vector geometric object of type `MultiPolygon` stored in geodetic format. | Execution of spatial queries (*Point-in-Polygon*, *Buffer*, *Intersection*). |
 
 ---
 
-## 2. Visão Técnica para Engenheiros de Software e Desenvolvedores
+## 2. Technical Overview for Software Engineers and Developers
 
-### 2.1. Arquitetura da Solução e Fluxo de Dados Espaciais
-A ingestão realiza o consumo de dados cartográficos via **GeoJSON REST Service**, convertendo feições geográficas em entidades JPA espaciais persistidas via **PostGIS** (extensão espacial do PostgreSQL).
+### 2.1. Solution Architecture and Spatial Data Flow
+Ingestion consumes cartographic data via a **GeoJSON REST Service**, converting geographic features into spatial JPA entities persisted via **PostGIS** (the PostgreSQL spatial extension).
 
 ```
 [ ONS / Ordnance Survey GeoJSON API ]
          │ (HTTP GET - GeoJSON FeatureCollection)
          ▼
-[ GeoJsonFeatureCollectionDto ] ─── (Parsing Jackson / GeoJSON)
+[ GeoJsonFeatureCollectionDto ] ─── (Jackson / GeoJSON parsing)
          │
          ▼
-[ BoundaryIngestionService ] ────── (Transformação Topológica & JTS Geometry)
+[ BoundaryIngestionService ] ────── (Topological Transformation & JTS Geometry)
          │
          ▼
-[ LondonBorough (JPA + PostGIS) ] ── (Persistência da Geometria MultiPolygon EPSG:4326)
+[ LondonBorough (JPA + PostGIS) ] ── (MultiPolygon Geometry Persistence EPSG:4326)
          │
          ▼
-[ PostgreSQL + PostGIS (Tabela: london_boroughs) ]
+[ PostgreSQL + PostGIS (Table: london_boroughs) ]
 ```
 
-### 2.2. Suporte a Geometria Espacial no Spring Boot
-O módulo utiliza a biblioteca **JTS (Java Topology Suite)** integrada com **Hibernate Spatial**:
-* **Tipo Geométrico:** `org.locationtech.jts.geom.MultiPolygon`.
-* **Mapeamento SQL:** Tipo nativo `geometry(MultiPolygon, 4326)` no PostgreSQL.
-* **Indexação Espacial:** Criação automática de índices **GIST** (*Generalized Search Tree*) na coluna `geometry` para acelerar operações topológicas `$O(\log N)$`.
+### 2.2. Spatial Geometry Support in Spring Boot
+The module uses the **JTS (Java Topology Suite)** library integrated with **Hibernate Spatial**:
+* **Geometric Type:** `org.locationtech.jts.geom.MultiPolygon`.
+* **SQL Mapping:** Native `geometry(MultiPolygon, 4326)` type in PostgreSQL.
+* **Spatial Indexing:** Automatic creation of **GIST** (*Generalized Search Tree*) indexes on the `geometry` column to speed up topological operations `$O(\log N)$`.
 
 ---
 
-## 3. Estrutura de Código e Componentes do Módulo
+## 3. Code Structure and Module Components
 
-### 3.1. DTOs de Ingestão Cartográfica
+### 3.1. Cartographic Ingestion DTOs
 
 #### `GeoJsonFeatureDto.java`
 
@@ -68,7 +68,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Map;
 
 /**
- * DTO para mapeamento de uma Feature GeoJSON individual contendo propriedades e geometria.
+ * DTO for mapping an individual GeoJSON Feature containing properties and geometry.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record GeoJsonFeatureDto(
@@ -90,7 +90,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 /**
- * DTO raiz para a resposta da API de GeoJSON (Collection de limites territoriais).
+ * Root DTO for the GeoJSON API response (collection of territorial boundaries).
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record GeoJsonFeatureCollectionDto(
@@ -102,7 +102,7 @@ public record GeoJsonFeatureCollectionDto(
 
 ---
 
-### 3.2. Entidade JPA Espacial
+### 3.2. Spatial JPA Entity
 
 #### `LondonBorough.java`
 
@@ -116,7 +116,7 @@ import org.locationtech.jts.geom.MultiPolygon;
 import java.time.LocalDateTime;
 
 /**
- * Entidade JPA para mapeamento dos limites territoriais dos Boroughs de Londres no PostGIS.
+ * JPA entity for mapping the territorial boundaries of the London Boroughs in PostGIS.
  */
 @Entity
 @Table(name = "london_boroughs", indexes = {
@@ -152,7 +152,7 @@ public class LondonBorough {
 
 ---
 
-### 3.3. camada de Repositório Espacial
+### 3.3. Spatial Repository Layer
 
 #### `LondonBoroughRepository.java`
 
@@ -173,7 +173,7 @@ public interface LondonBoroughRepository extends JpaRepository<LondonBorough, Lo
     Optional<LondonBorough> findByGssCode(String gssCode);
 
     /**
-     * Consulta PostGIS: Identifica em qual Borough um ponto (Longitude/Latitude) está contido.
+     * PostGIS query: Identifies which Borough contains a point (Longitude/Latitude).
      */
     @Query(value = """
             SELECT * FROM london_boroughs b
@@ -187,7 +187,7 @@ public interface LondonBoroughRepository extends JpaRepository<LondonBorough, Lo
 
 ---
 
-### 3.4. Camada de Serviço
+### 3.4. Service Layer
 
 #### `BoundaryIngestionService.java`
 
@@ -228,7 +228,7 @@ public class BoundaryIngestionService {
 
     @Transactional
     public int syncLondonBoroughs() {
-        log.info("⏳ A conectar à API GeoJSON para sincronizar limites dos Boroughs de Londres...");
+        log.info("⏳ Connecting to the GeoJSON API to synchronise the London Borough boundaries...");
 
         try {
             GeoJsonFeatureCollectionDto response = restClient.get()
@@ -237,7 +237,7 @@ public class BoundaryIngestionService {
                     .body(GeoJsonFeatureCollectionDto.class);
 
             if (response == null || response.features() == null) {
-                log.warn("⚠️ Nenhuma feição geográfica retornada pela API de Limites.");
+                log.warn("⚠️ No geographic feature returned by the Boundaries API.");
                 return 0;
             }
 
@@ -260,7 +260,7 @@ public class BoundaryIngestionService {
 
                     borough.setName(name);
                     borough.setGeometry(multiPolygon);
-                    borough.setAreaSqKm(parsedGeometry.getArea() * 111.0 * 111.0); // Aproximação de área em km²
+                    borough.setAreaSqKm(parsedGeometry.getArea() * 111.0 * 111.0); // Area approximation in km²
                     borough.setUpdatedAt(LocalDateTime.now());
 
                     boroughsToSave.add(borough);
@@ -268,12 +268,12 @@ public class BoundaryIngestionService {
             }
 
             repository.saveAll(boroughsToSave);
-            log.info("✅ Limites territoriais sincronizados com sucesso! {} distritos salvos.", boroughsToSave.size());
+            log.info("✅ Territorial boundaries synchronised successfully! {} boroughs saved.", boroughsToSave.size());
             return boroughsToSave.size();
 
         } catch (Exception e) {
-            log.error("❌ Erro ao sincronizar limites cartográficos: {}", e.getMessage(), e);
-            throw new RuntimeException("Falha na ingestão de limites cartográficos: " + e.getMessage(), e);
+            log.error("❌ Error while synchronising cartographic boundaries: {}", e.getMessage(), e);
+            throw new RuntimeException("Failure ingesting cartographic boundaries: " + e.getMessage(), e);
         }
     }
 
@@ -283,14 +283,14 @@ public class BoundaryIngestionService {
         } else if (geom instanceof org.locationtech.jts.geom.Polygon p) {
             return geometryFactory.createMultiPolygon(new org.locationtech.jts.geom.Polygon[]{p});
         }
-        throw new IllegalArgumentException("Tipo geométrico não suportado: " + geom.getGeometryType());
+        throw new IllegalArgumentException("Unsupported geometric type: " + geom.getGeometryType());
     }
 }
 ```
 
 ---
 
-### 3.5. Camada de Controle REST
+### 3.5. REST Control Layer
 
 #### `BoundaryIngestionController.java`
 
@@ -315,9 +315,9 @@ public class BoundaryIngestionController {
     public ResponseEntity<String> syncBoroughs() {
         try {
             int total = service.syncLondonBoroughs();
-            return ResponseEntity.ok("Sincronização de limites cartográficos concluída! " + total + " distritos processados.");
+            return ResponseEntity.ok("Synchronisation of cartographic boundaries completed! " + total + " boroughs processed.");
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Erro na sincronização cartográfica: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Error in cartographic synchronisation: " + e.getMessage());
         }
     }
 }
@@ -325,18 +325,18 @@ public class BoundaryIngestionController {
 
 ---
 
-## 4. Instruções de Execução, Validação e Consultas Espaciais PostGIS
+## 4. Execution, Validation and PostGIS Spatial Query Instructions
 
-### 4.1. Como Executar a Ingestão
-* **Via Swagger UI:** Acesse `http://localhost:8081/swagger-ui/index.html` $\rightarrow$ `boundary-ingestion-controller` $\rightarrow$ `POST /api/boundaries/london-boroughs/sync` $\rightarrow$ **Execute**.
+### 4.1. How to Run the Ingestion
+* **Via Swagger UI:** Open `http://localhost:8081/swagger-ui/index.html` → `boundary-ingestion-controller` → `POST /api/boundaries/london-boroughs/sync` → **Execute**.
 * **Via cURL:**
   ```bash
   curl -X POST "http://localhost:8081/api/boundaries/london-boroughs/sync"
   ```
 
-### 4.2. Consultas PostGIS Avançadas de Validação Inter-Módulos
+### 4.2. Advanced PostGIS Validation Queries Across Modules
 
-#### 1. Associar Postos de Combustível aos seus Respetivos Boroughs (*Point-in-Polygon Join*)
+#### 1. Associating Fuel Stations with Their Respective Boroughs (*Point-in-Polygon Join*)
 ```sql
 SELECT 
     b.name AS borough_name,
@@ -348,7 +348,7 @@ GROUP BY b.name
 ORDER BY total_gas_stations DESC;
 ```
 
-#### 2. Associar Estações de Qualidade do Ar (LAQN) aos Distritos
+#### 2. Associating Air Quality Stations (LAQN) with the Boroughs
 ```sql
 SELECT 
     b.name AS borough_name,
@@ -361,7 +361,7 @@ JOIN london_boroughs b
 ORDER BY b.name;
 ```
 
-#### 3. Exportar Limite Territorial em Formato GeoJSON para Visualização no QGIS / Leaflet
+#### 3. Exporting the Territorial Boundary in GeoJSON Format for Visualisation in QGIS / Leaflet
 ```sql
 SELECT 
     name, 

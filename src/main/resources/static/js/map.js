@@ -3,7 +3,7 @@ const map = L.map('map', { zoomControl: false }).setView(londonCoords, 11);
 
 L.control.zoom({ position: 'topleft' }).addTo(map);
 
-// Camada base padrão (OpenStreetMap)
+// Default base layer (OpenStreetMap)
 let currentBaseLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors',
     maxZoom: 19
@@ -20,20 +20,20 @@ function changeMapStyle(style) {
     currentBaseLayer = L.tileLayer(url, { maxZoom: 19 }).addTo(map);
 }
 
-// Grupos de Camadas do Leaflet
+// Leaflet layer groups
 const fuelGroup = L.layerGroup().addTo(map);
 const airGroup = L.layerGroup().addTo(map);
 const hotspotsGroup = L.layerGroup().addTo(map);
 const boroughsGroup = L.layerGroup().addTo(map);
 let heatmapLayer = null;
 
-// Função Auxiliar para injetar o Token JWT em todas as requisições Fetch
+// Helper function to inject the JWT Token in all Fetch requests
 function getAuthHeaders() {
     const token = localStorage.getItem('jwt_token');
     return token ? { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
 }
 
-// Função para definir a cor baseada na severidade
+// Function to define the colour based on severity
 function getSeverityColor(value, type) {
     if (type === 'severity') {
         switch((value || '').toUpperCase()) {
@@ -43,12 +43,12 @@ function getSeverityColor(value, type) {
             default: return '#22c55e';         // Verde
         }
     }
-    if (value > 35.0) return '#ef4444'; // Crítico
+    if (value > 35.0) return '#ef4444'; // Critical
     if (value > 15.0) return '#f59e0b'; // Alerta
     return '#22c55e';                    // Normal
 }
 
-// Ícones personalizados com cores dinâmicas e FontAwesome
+// Custom icons with dynamic colours and FontAwesome
 function createCustomIcon(color, iconClass) {
     return L.divIcon({
         className: 'custom-map-icon',
@@ -65,22 +65,22 @@ function createCustomIcon(color, iconClass) {
 async function loadBoroughs() {
     try {
         const response = await fetch('/api/london-boundaries/geojson', { headers: getAuthHeaders() });
-        if (!response.ok) throw new Error('Erro ao carregar distritos.');
+        if (!response.ok) throw new Error('Error while loading boroughs.');
         const geoJsonData = await response.json();
 
         L.geoJSON(geoJsonData, {
             style: { color: '#22c55e', weight: 2, fillColor: '#22c55e', fillOpacity: 0.08 },
             onEachFeature: (feature, layer) => {
                 const props = feature.properties;
-                layer.bindPopup(`<strong>Distrito:</strong> ${props.boroughName || 'N/A'}<br><em>Código:</em> ${props.boroughCode || 'N/A'}`);
+                layer.bindPopup(`<strong>Borough:</strong> ${props.boroughName || 'N/A'}<br><in>Code:</in> ${props.boroughCode || 'N/A'}`);
             }
         }).addTo(boroughsGroup);
     } catch (error) {
-        console.warn('Aviso nos Boroughs:', error);
+        console.warn('Warning in the Boroughs:', error);
     }
 }
 
-// 2. CARREGAR POSTOS E EMISSÕES
+// 2. LOAD STATIONS AND EMISSIONS
 async function loadEmissionsMapData() {
     try {
         const response = await fetch('/api/emissions/map-latest', { headers: getAuthHeaders() });
@@ -97,11 +97,11 @@ async function loadEmissionsMapData() {
                     const marker = L.marker([lat, lng], { icon }).bindPopup(`
                         <div class="p-2 text-slate-900 min-w-[200px]">
                             <h4 class="font-bold text-slate-900 text-sm mb-1 flex items-center gap-1.5">
-                                <i class="fa-solid fa-gas-pump text-emerald-600"></i> Posto ID #${st.gasStationId || st.id || 'N/A'}
+                                <i class="fa-solid fa-gas-pump text-emerald-600"></i> Station ID #${st.gasStationId || st.id || 'N/A'}
                             </h4>
-                            <p class="text-xs"><strong>Emissão Total VOC:</strong> <span class="font-bold" style="color: ${color}">${totalVoc.toFixed(2)} kg</span></p>
+                            <p class="text-xs"><strong>Emission Total VOC:</strong> <span class="font-bold" style="color: ${color}">${totalVoc.toFixed(2)} kg</span></p>
                             <p class="text-xs"><strong>Temperatura Local:</strong> ${st.temperatureCelsius || 15.0} °C</p>
-                            <p class="text-xs"><strong>Velocidade do Vento:</strong> ${st.windSpeedKmh || 10.0} km/h</p>
+                            <p class="text-xs"><strong>Wind Speed:</strong> ${st.windSpeedKmh || 10.0} km/h</p>
                         </div>
                     `);
                     fuelGroup.addLayer(marker);
@@ -109,11 +109,11 @@ async function loadEmissionsMapData() {
             });
         }
     } catch (error) {
-        console.error('Erro ao carregar postos:', error);
+        console.error('Error while loading stations:', error);
     }
 }
 
-// 3. CARREGAR ESTAÇÕES DE QUALIDADE DO AR
+// 3. LOAD AIR QUALITY STATIONS
 async function loadAirQualityStations() {
     try {
         const response = await fetch('/api/air-quality-stations', { headers: getAuthHeaders() });
@@ -132,10 +132,10 @@ async function loadAirQualityStations() {
                     const marker = L.marker([lat, lng], { icon }).bindPopup(`
                         <div class="p-2 text-slate-900 min-w-[180px]">
                             <h4 class="font-bold text-sky-600 text-sm mb-1 flex items-center gap-1.5">
-                                <i class="fa-solid fa-wind"></i> ${st.name || 'Estação LAQN'}
+                                <i class="fa-solid fa-wind"></i> ${st.name || 'Station LAQN'}
                             </h4>
-                            <p class="text-xs"><strong>Código do Site:</strong> ${st.siteCode || 'N/A'}</p>
-                            <p class="text-xs"><strong>Estado Operacional:</strong> <span class="text-emerald-600 font-semibold">${st.isActive !== false ? 'Ativo' : 'Inativo'}</span></p>
+                            <p class="text-xs"><strong>Site Code:</strong> ${st.siteCode || 'N/A'}</p>
+                            <p class="text-xs"><strong>Estado Operacional:</strong> <span class="text-emerald-600 font-semibold">${st.isActive !== false ? 'Active' : 'Inativo'}</span></p>
                         </div>
                     `);
                     airGroup.addLayer(marker);
@@ -143,11 +143,11 @@ async function loadAirQualityStations() {
             });
         }
     } catch (error) {
-        console.error('Erro ao carregar estações de ar:', error);
+        console.error('Error while loading stations of ar:', error);
     }
 }
 
-// 4. CARREGAR PONTOS CRÍTICOS (HOTSPOTS)
+// 4. LOAD CRITICAL POINTS (HOTSPOTS)
 async function loadHotspots() {
     try {
         const response = await fetch('/api/hotspots', { headers: getAuthHeaders() });
@@ -165,7 +165,7 @@ async function loadHotspots() {
                     }).bindPopup(`
                         <div class="p-2 text-slate-900">
                             <h4 class="font-bold text-rose-600 text-sm mb-1"><i class="fa-solid fa-triangle-exclamation"></i> Hotspot: ${h.pollutantType || 'VOC'}</h4>
-                            <p class="text-xs"><strong>Severidade:</strong> <span class="uppercase font-bold" style="color: ${color}">${h.severityLevel || 'WARNING'}</span></p>
+                            <p class="text-xs"><strong>Severity:</strong> <span class="uppercase font-bold" style="color: ${color}">${h.severityLevel || 'WARNING'}</span></p>
                             <p class="text-xs"><strong>Intensidade:</strong> ${h.intensityScore ? h.intensityScore.toFixed(2) : 'N/A'}</p>
                         </div>
                     `);
@@ -174,11 +174,11 @@ async function loadHotspots() {
             });
         }
     } catch (error) {
-        console.warn('Aviso nos hotspots:', error);
+        console.warn('Warning in the hotspots:', error);
     }
 }
 
-// 5. CARREGAR HEATMAP DE POLUIÇÃO
+// 5. LOAD POLLUTION HEATMAP
 async function loadHeatmapData() {
     try {
         const response = await fetch('/api/spatial/heatmap-data', { headers: getAuthHeaders() });
@@ -204,18 +204,18 @@ async function loadHeatmapData() {
             }
         }
     } catch (error) {
-        console.warn('Aviso no heatmap:', error);
+        console.warn('Warning no heatmap:', error);
     }
 }
 
-// Inicializar carregamento completo
+// Inicializar carregamento complete
 loadBoroughs();
 loadEmissionsMapData();
 loadAirQualityStations();
 loadHotspots();
 loadHeatmapData();
 
-// Controlo para Ativar/Desativar Camadas no Painel Flutuante
+// Control to Enable/Disable Layers in the Floating Panel
 function toggleLayer(type) {
     if (type === 'heatmap') {
         if (!heatmapLayer) return;
@@ -236,11 +236,11 @@ function toggleLayer(type) {
     }
 }
 
-// Ecrã Inteiro
+// Full Screen
 function toggleFullscreen() {
     const elem = document.getElementById('map-fullscreen-wrapper');
     if (!document.fullscreenElement) {
-        elem.requestFullscreen().catch(err => alert(`Erro: ${err.message}`));
+        elem.requestFullscreen().catch(err => alert(`Error: ${err.message}`));
     } else {
         document.exitFullscreen();
     }

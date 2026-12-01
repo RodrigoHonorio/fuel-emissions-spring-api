@@ -29,10 +29,10 @@ public class PollutionMonitoringService {
     private static final double VOC_CRITICAL_THRESHOLD = 50.0;
     private static final double VOC_WARNING_THRESHOLD = 35.0;
 
-    // Executa a cada 1 hora automaticamente
+    // Runs automatically every 1 hour
     @Scheduled(fixedRate = 3600000)
     public void evaluateEmissionsAndCreateHotspots() {
-        log.info("[MONITORING] A avaliar emissões e a atualizar hotspots espaciais...");
+        log.info("[MONITORING] A avaliar emissions e a atualizar hotspots espaciais...");
 
         List<ScientificModelResult> recentResults = modelResultRepository.findAll();
 
@@ -48,7 +48,7 @@ public class PollutionMonitoringService {
     }
 
     private void saveHotspot(ScientificModelResult result, String severity, double intensity) {
-        // Exemplo de coordenadas centrais de Londres (ou associadas ao posto correspondente)
+        // Example of central London coordinates (or associated with the corresponding station)
         Point point = geometryFactory.createPoint(new Coordinate(-0.1278, 51.5074));
 
         SpatialHotspot hotspot = SpatialHotspot.builder()
@@ -59,12 +59,12 @@ public class PollutionMonitoringService {
                 .sourceInstitution("SPIRE-EPA-Model")
                 .standardReference("DEFRA-OMS-Threshold")
                 .geometry(point)
-                .boroughCode("WESTMINSTER") // Pode ser dinâmico consoante o posto
+                .boroughCode("WESTMINSTER") // Pode ser dynamic consoante o station
                 .build();
 
         spatialHotspotRepository.save(hotspot);
 
-        log.warn("🚨 [HOTSPOT ESPACIAL DETETADO] Severidade: {} | Poluente: VOC_TOTAL | Intensidade: {} kg | Borough: WESTMINSTER",
+        log.warn("🚨 [HOTSPOT ESPACIAL DETETADO] Severity: {} | Poluente: VOC_TOTAL | Intensidade: {} kg | Borough: WESTMINSTER",
                 severity, intensity);
     }
 }

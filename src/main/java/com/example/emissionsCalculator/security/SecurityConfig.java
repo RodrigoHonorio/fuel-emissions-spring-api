@@ -41,9 +41,9 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
                         ).permitAll()
-                        // Permite acesso livre aos endpoints de dados para os dashboards funcionarem,
-                        // ou exige autenticação se preferir proteger as APIs.
-                        // Caso queira proteger com token JWT nas requisições do frontend, mantenha .anyRequest().authenticated()
+                        // Allows free access to the data endpoints so the dashboards work,
+                        // or require authentication if you prefer to protect the APIs.
+                        // If you want to protect with a JWT token in the frontend requests, keep .anyRequest().authenticated()
                         .requestMatchers("/api/**").permitAll()
                         .anyRequest().authenticated()
                 )
@@ -67,7 +67,7 @@ public class SecurityConfig {
                         .role("ROLE_ADMIN")
                         .build();
                 userRepository.save(admin);
-                System.out.println(">>> Utilizador 'admin' criado com sucesso pelo Spring Boot!");
+                System.out.println(">>> User 'admin' created successfully by the Spring Boot!");
             }
         };
     }

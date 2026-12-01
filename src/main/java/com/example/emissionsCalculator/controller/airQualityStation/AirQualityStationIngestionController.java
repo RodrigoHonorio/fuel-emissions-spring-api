@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * <b>O que é:</b> Controlador REST para o módulo de Qualidade do Ar.
- * <b>Para que serve:</b> Expor o endpoint POST /api/air-quality-stations/sync no ecossistema da aplicação.
+ * <b>What it is:</b> REST controller for the Air Quality module.
+ * <b>What it is for:</b> Exposing the POST /api/air-quality-stations/sync endpoint in the application ecosystem.
  */
 @RestController
 @RequestMapping("/api/air-quality-stations")
@@ -19,16 +19,16 @@ public class AirQualityStationIngestionController {
     private final AirQualityStationIngestionService service;
 
     /**
-     * <b>O que é:</b> Endpoint de gatilho para sincronização de estações.
-     * <b>Para que serve:</b> Executar a ingestão manual/agendada dos metadados das estações LAQN.
+     * <b>What it is:</b> Trigger endpoint for station synchronisation.
+     * <b>What it is for:</b> Running manual/scheduled ingestion of LAQN station metadata.
      */
     @PostMapping("/sync")
     public ResponseEntity<String> syncStations() {
         try {
             int totalProcessed = service.syncStations();
-            return ResponseEntity.ok("Sincronização de estações concluída! " + totalProcessed + " estações processadas.");
+            return ResponseEntity.ok("Synchronisation of stations completed! " + totalProcessed + " stations processed.");
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Erro durante a sincronização: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Error during synchronisation: " + e.getMessage());
         }
     }
 }

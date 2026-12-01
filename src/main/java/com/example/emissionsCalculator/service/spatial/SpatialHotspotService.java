@@ -50,7 +50,7 @@ public class SpatialHotspotService {
 
     @Transactional
     public int generateAndSaveHotspots() {
-        log.info("🗺️ A calcular hotspots espaciais para TODOS os poluentes...");
+        log.info("🗺️ Calculating spatial hotspots for ALL pollutants...");
 
         hotspotRepository.deleteAll();
 
@@ -136,9 +136,9 @@ public class SpatialHotspotService {
 
         if (!hotspotsToSave.isEmpty()) {
             hotspotRepository.saveAll(hotspotsToSave);
-            log.info("✅ Hotspots espaciais salvos com sucesso! Total: {}", hotspotsToSave.size());
+            log.info("✅ Hotspots espaciais saved successfully! Total: {}", hotspotsToSave.size());
         } else {
-            log.info("ℹ️ Nenhum ponto atingiu os limiares críticos nesta execução.");
+            log.info("ℹ️ No point reached the critical thresholds in this run.");
         }
 
         return hotspotsToSave.size();
@@ -200,7 +200,7 @@ public class SpatialHotspotService {
         try {
             point = (Point) reader.read(String.format("POINT(%s %s)", lon, lat));
         } catch (Exception e) {
-            log.error("❌ Erro ao converter geometria para SpatialHotspot: {}", e.getMessage());
+            log.error("❌ Error converting geometry to SpatialHotspot: {}", e.getMessage());
         }
 
         String severity = intensityScore >= 2.0 ? "DANGER" : threshold.getDefaultSeverity();
