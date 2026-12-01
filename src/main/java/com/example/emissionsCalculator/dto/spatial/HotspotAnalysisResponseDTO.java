@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * DTO de resposta consolidada da análise de hotspots para relatórios e auditoria.
+ * Consolidated response DTO of the hotspot analysis for reports and auditing.
  */
 public record HotspotAnalysisResponseDTO(
         LocalDateTime analysisTimestamp,

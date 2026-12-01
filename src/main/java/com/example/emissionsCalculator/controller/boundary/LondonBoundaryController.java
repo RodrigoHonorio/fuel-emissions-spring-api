@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.stream.Collectors;
 
 /**
- * <b>O que é:</b> Controlador REST para consulta de dados geográficos dos distritos.
- * <b>Para que serve:</b> Retornar os polígonos consolidados do banco formatados em um GeoJSON padrão (`FeatureCollection`).
+ * <b>What it is:</b> REST controller for querying borough geographic data.
+ * <b>What it is for:</b> Returning the consolidated polygons from the database formatted in the standard GeoJSON format (`FeatureCollection`).
  */
 @CrossOrigin(origins = "*")
 @RestController

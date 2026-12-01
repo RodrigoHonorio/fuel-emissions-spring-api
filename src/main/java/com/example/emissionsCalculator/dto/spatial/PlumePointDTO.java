@@ -1,7 +1,7 @@
 package com.example.emissionsCalculator.dto.spatial;
 
 /**
- * Representa um ponto amostrado na malha de dispersão de poluição da pluma.
+ * Represents a sampled point in the plume pollution dispersion grid.
  */
 public record PlumePointDTO(
         Double latitude,

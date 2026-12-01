@@ -13,24 +13,24 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 /**
- * <b>O que é:</b> Serviço de ingestão de dados governamentais da CMA.
- * <b>Para que serve:</b> Ler e processar o ficheiro CSV local com preços e comodidades da CMA, filtrando estritamente para Londres e salvando/atualizando os registos no banco de dados.
- * <b>De onde veio:</b> Ficheiro local 'static/data/UpdatedFuelPrice-1791298800051.csv'.
+ * <b>What it is:</b> Service of ingestion of data governamentais of the CMA.
+ * <b>What it is for:</b> Reading and processing the local CSV file with CMA prices and amenities, strictly filtering for London and saving/updating the records in the database.
+ * <b>Where it came from:</b> Ficheiro local 'static/data/UpdatedFuelPrice-1791298800051.csv'.
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class CmaGasStationIngestionService {
 
-    /** Repositório de persistência JPA. */
+    /** Repository of persistence JPA. */
     private final CmaGasStationRepository repository;
 
     /**
-     * <b>O que é:</b> Método principal de sincronização dos dados da CMA.
-     * <b>Para que serve:</b> Fazer o parse linha a linha do CSV, filtrar apenas Londres e guardar os postos na tabela 'cma_gas_stations'.
-     * <b>De onde veio:</b> Chamado pelo controlador 'CmaGasStationIngestionController'.
+     * <b>What it is:</b> Method main of synchronisation of the data of the CMA.
+     * <b>What it is for:</b> Parsing the CSV line by line, filtering for London only and storing the stations in the 'cma_gas_stations' table.
+     * <b>Where it came from:</b> Chamado by the controlador 'CmaGasStationIngestionController'.
      *
-     * @return Número de linhas/registos de Londres processados com sucesso.
+     * @return Number of London rows/records processed successfully.
      */
     @Transactional
     public int syncCmaGasStations() {
@@ -39,18 +39,18 @@ public class CmaGasStationIngestionService {
             ClassPathResource resource = new ClassPathResource("static/data/UpdatedFuelPrice-1791298800051.csv");
             try (BufferedReader br = new BufferedReader(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8))) {
 
-                String line = br.readLine(); // Ignorar o cabeçalho
+                String line = br.readLine(); // Ignorar o header
                 if (line == null) return 0;
 
                 while ((line = br.readLine()) != null) {
                     String[] cols = line.split(",", -1);
 
-                    if (cols.length < 68) continue; // Validação de integridade do número de colunas
+                    if (cols.length < 68) continue; // Integrity validation of the column count
 
                     String postcode = cols[10].trim();
                     String city = cols[13].trim();
 
-                    // 🛑 FILTRO DE ESCOPO: Ignora registos que não pertençam a Londres
+                    // 🛑 SCOPE FILTER: Ignores records that do not belong to London
                     if (!isLondon(postcode, city)) {
                         continue;
                     }
@@ -70,7 +70,7 @@ public class CmaGasStationIngestionService {
                     station.setPermanentClosure(parseBoolean(cols[8]));
                     station.setPermanentClosureDate(cols[9].trim());
 
-                    // Localização
+                    // Location
                     station.setPostcode(postcode);
                     station.setAddressLine1(cols[11].trim());
                     station.setAddressLine2(cols[12].trim());
@@ -80,7 +80,7 @@ public class CmaGasStationIngestionService {
                     station.setLatitude(parseDouble(cols[16]));
                     station.setLongitude(parseDouble(cols[17]));
 
-                    // Preços
+                    // Prices
                     station.setFuelPriceE5(parseDouble(cols[18]));
                     station.setPriceSubmissionTimestampE5(cols[19].trim());
                     station.setPriceChangeEffectiveTimestampE5(cols[20].trim());
@@ -105,7 +105,7 @@ public class CmaGasStationIngestionService {
                     station.setPriceSubmissionTimestampHVO(cols[34].trim());
                     station.setPriceChangeEffectiveTimestampHVO(cols[35].trim());
 
-                    // Horários
+                    // Opening hours
                     station.setMondayOpenTime(cols[36].trim());
                     station.setMondayCloseTime(cols[37].trim());
                     station.setMondayIs24Hours(parseBoolean(cols[38]));
@@ -154,16 +154,16 @@ public class CmaGasStationIngestionService {
                     count++;
                 }
             }
-            log.info("✅ SUCESSO: {} registos de postos em Londres (CMA) processados e gravados com sucesso!", count);
+            log.info("✅ SUCESSO: {} records of stations in London (CMA) processed e saved successfully!", count);
             return count;
         } catch (Exception e) {
-            log.error("❌ ERRO ao processar os dados da CMA: {}", e.getMessage(), e);
-            throw new RuntimeException("Falha na sincronização da CMA: " + e.getMessage());
+            log.error("❌ ERRO while processing the data of the CMA: {}", e.getMessage(), e);
+            throw new RuntimeException("Failure in the CMA synchronisation: " + e.getMessage());
         }
     }
 
     /**
-     * Valida se o posto pertence à Grande Londres com base no prefixo do Postcode ou na cidade.
+     * Validates whether the station belongs to Greater London based on the postcode prefix or the city.
      */
     private boolean isLondon(String postcode, String city) {
         if (postcode == null) return false;
@@ -175,7 +175,7 @@ public class CmaGasStationIngestionService {
         return isLondonPostcode || isLondonCity;
     }
 
-    /** Helper para conversão segura de String para Double. */
+    /** Helper for safe conversion of String to Double. */
     private Double parseDouble(String val) {
         try {
             if (val == null || val.trim().isEmpty()) return null;
@@ -185,7 +185,7 @@ public class CmaGasStationIngestionService {
         }
     }
 
-    /** Helper para conversão segura de String para Boolean. */
+    /** Helper for safe conversion of String to Boolean. */
     private Boolean parseBoolean(String val) {
         if (val == null || val.trim().isEmpty()) return false;
         return Boolean.parseBoolean(val.trim());

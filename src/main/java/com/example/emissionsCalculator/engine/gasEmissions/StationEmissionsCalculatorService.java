@@ -39,7 +39,7 @@ public class StationEmissionsCalculatorService {
     @Async
     @Transactional
     public CompletableFuture<Integer> calculateEmissionsForCurrentHour() {
-        log.info("⏳ Iniciando orquestração do cálculo de emissões com volumes reais para a base CMA...");
+        log.info("⏳ Starting orchestration of the emissions calculation with real volumes for the CMA base...");
 
         try {
             HourlyWeatherRecord latestWeather = weatherRepository.findFirstByOrderByForecastTimestampDesc()
@@ -59,7 +59,7 @@ public class StationEmissionsCalculatorService {
 
             List<CmaGasStation> cmaStations = cmaGasStationRepository.findAll();
             if (cmaStations.isEmpty()) {
-                log.warn("⚠️ Nenhum posto encontrado na tabela da CMA.");
+                log.warn("⚠️ No stations found in the CMA table.");
                 return CompletableFuture.completedFuture(0);
             }
 
@@ -67,7 +67,7 @@ public class StationEmissionsCalculatorService {
             LocalDateTime now = LocalDateTime.now();
 
             for (CmaGasStation station : cmaStations) {
-                // Cálculo dinâmico e realista do volume do posto
+                // Dynamic and realistic calculation of the station volume
                 var split = StationThroughputEstimator.estimateThroughput(station);
                 double throughputLiters = split.totalLiters();
 
@@ -79,7 +79,7 @@ public class StationEmissionsCalculatorService {
             }
 
             List<GasStationEmission> savedEmissions = emissionRepository.saveAll(emissionsToSave);
-            log.info("✅ Processamento com volumes reais concluído para {} postos!", savedEmissions.size());
+            log.info("✅ Processing with real volumes completed for {} stations!", savedEmissions.size());
 
             try {
                 Map<Long, GasStationEmission> baselineMap = savedEmissions.stream()
@@ -87,20 +87,20 @@ public class StationEmissionsCalculatorService {
 
                 stationEmissionsEngine.runExperimentalModels(cmaStations, latestWeather, baselineMap);
             } catch (Exception e) {
-                log.error("⚠️ Falha ao executar modelos experimentais: {}", e.getMessage(), e);
+                log.error("⚠️ Failure running experimental models: {}", e.getMessage(), e);
             }
 
             return CompletableFuture.completedFuture(savedEmissions.size());
 
         } catch (Exception e) {
-            log.error("❌ Falha durante o processamento assíncrono de emissões: {}", e.getMessage(), e);
+            log.error("❌ Failure during asynchronous emissions processing: {}", e.getMessage(), e);
             return CompletableFuture.failedFuture(e);
         }
     }
 
     @Transactional
     public int calculateEmissionsForPastWeek() {
-        log.info("⏳ Iniciando o preenchimento histórico de emissões para os últimos 7 dias...");
+        log.info("⏳ Starting the historical backfill of emissions for the last 7 days...");
 
         List<CmaGasStation> cmaStations = cmaGasStationRepository.findAll();
         if (cmaStations.isEmpty()) return 0;
@@ -138,7 +138,7 @@ public class StationEmissionsCalculatorService {
             currentHour = currentHour.plusHours(1);
         }
 
-        log.info("✅ Preenchimento histórico de 7 dias concluído! Total: {} registos.", totalRecordsSaved);
+        log.info("✅ Preenchimento historical of 7 days completed! Total: {} records.", totalRecordsSaved);
         return totalRecordsSaved;
     }
 

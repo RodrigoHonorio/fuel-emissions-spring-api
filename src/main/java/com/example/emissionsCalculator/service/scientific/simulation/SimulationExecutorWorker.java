@@ -45,7 +45,7 @@ public class SimulationExecutorWorker {
 
     @Transactional
     public void executeSimulation(Long batchId, LocalDateTime startTime, LocalDateTime endTime, Long parentSimulationId) {
-        log.info("⚙️ [TRANSACTIONAL WORKER] A iniciar simulação com volumes reais para o lote ID: {}", batchId);
+        log.info("⚙️ [TRANSACTIONAL WORKER] Starting simulation with real volumes for batch ID: {}", batchId);
 
         SimulationBatch batch = batchRepository.findById(batchId).orElse(null);
         if (batch == null) return;
@@ -60,7 +60,7 @@ public class SimulationExecutorWorker {
                     Serializable compiled = MVEL.compileExpression(rule.getMvelFormula());
                     compiledRules.put(rule.getRuleId(), compiled);
                 } catch (Exception e) {
-                    log.error("Erro ao pré-compilar regra MVEL [{}]: {}", rule.getRuleId(), e.getMessage());
+                    log.error("Error pre-compiling MVEL rule [{}]: {}", rule.getRuleId(), e.getMessage());
                 }
             }
 
@@ -92,7 +92,7 @@ public class SimulationExecutorWorker {
                 double humidity = weather.getRelativeHumidityPercentage() != null ? weather.getRelativeHumidityPercentage() : 60.0;
 
                 for (CmaGasStation station : stations) {
-                    // Cálculo dinâmico e realista por posto
+                    // Calculation dynamic e realista by station
                     var split = StationThroughputEstimator.estimateThroughput(station);
                     double gasolineLiters = split.gasolineLiters();
                     double ethanolLiters = split.ethanolLiters();
@@ -148,7 +148,7 @@ public class SimulationExecutorWorker {
                                 resultsToSave.add(result);
                             }
                         } catch (Exception e) {
-                            log.error("Erro MVEL para regra [{}]: {}", rule.getRuleId(), e.getMessage());
+                            log.error("MVEL error for rule [{}]: {}", rule.getRuleId(), e.getMessage());
                         }
                     }
                 }
@@ -172,10 +172,10 @@ public class SimulationExecutorWorker {
 
             batch.setStatus("SUCCESS");
             batchRepository.save(batch);
-            log.info("✅ [BACKGROUND SUCCESS] Lote ID {} concluído com sucesso!", batchId);
+            log.info("✅ [BACKGROUND SUCCESS] Batch ID {} completed successfully!", batchId);
 
         } catch (Exception e) {
-            log.error("❌ [BACKGROUND ERROR] Falha no lote ID {}: {}", batchId, e.getMessage(), e);
+            log.error("❌ [BACKGROUND ERROR] Failure no batch ID {}: {}", batchId, e.getMessage(), e);
             batch.setStatus("FAILED");
             batchRepository.save(batch);
         }

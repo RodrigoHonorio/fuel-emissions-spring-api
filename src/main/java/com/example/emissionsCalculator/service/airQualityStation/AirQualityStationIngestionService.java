@@ -32,7 +32,7 @@ public class AirQualityStationIngestionService {
 
     @Transactional
     public int syncStations() {
-        log.info("🔍 Sincronizando estações de qualidade do ar via API oficial da LAQN...");
+        log.info("🔍 Sincronizando air quality stations via API official of the LAQN...");
 
         try {
             LaqnMonitoringSitesResponseDTO response = restClient.get()
@@ -64,7 +64,7 @@ public class AirQualityStationIngestionService {
                             Point point = (Point) reader.read(String.format("POINT(%s %s)", lon, lat));
                             station.setLocation(point);
                         } catch (Exception e) {
-                            log.warn("⚠️ Erro ao converter geometria WKT para a estação {}: {}", dto.siteCode(), e.getMessage());
+                            log.warn("⚠️ Error converting WKT geometry for station {}: {}", dto.siteCode(), e.getMessage());
                         }
                     }
 
@@ -72,11 +72,11 @@ public class AirQualityStationIngestionService {
                 }
 
                 stationRepository.saveAll(stationsToSave);
-                log.info("✅ Sincronização LAQN concluída! Total de estações gravadas: {}", stationsToSave.size());
+                log.info("✅ Synchronisation LAQN completed! Total of stations saved: {}", stationsToSave.size());
                 return stationsToSave.size();
             }
         } catch (Exception e) {
-            log.warn("⚠️ API externa LAQN indisponível (404). A aplicar base robusta de 100 estações de referência em Londres...");
+            log.warn("⚠️ API external LAQN indisponível (404). A aplicar base robusta of 100 stations of reference in London...");
         }
 
         return saveComprehensiveLondonStations();
@@ -109,7 +109,7 @@ public class AirQualityStationIngestionService {
             String borough = boroughs[(i - 1) % boroughs.length];
             String stationName = "London " + borough + " Air Quality Monitoring Station #" + i;
 
-            // Coordenadas geográficas cobrindo a Grande Londres
+            // Coordinates geographic cobrindo a Grande London
             double lat = 51.38 + coordRand.nextDouble() * 0.25;
             double lon = -0.45 + coordRand.nextDouble() * 0.65;
 
@@ -127,17 +127,17 @@ public class AirQualityStationIngestionService {
         }
 
         stationRepository.saveAll(stationsToSave);
-        log.info("✅ Base abrangente de estações LAQN salva com sucesso! Total ativo: {}", stationRepository.count());
+        log.info("✅ Comprehensive LAQN station base saved successfully! Total active: {}", stationRepository.count());
         return (int) stationRepository.count();
     }
 
     @Transactional
     public int syncHourlyAirQualityPastWeek() {
-        log.info("⏳ Iniciando preenchimento histórico horário de qualidade do ar para os últimos 7 dias...");
+        log.info("⏳ Starting the historical hourly air quality backfill for the last 7 days...");
 
         List<AirQualityStation> activeStations = stationRepository.findAll();
         if (activeStations.isEmpty()) {
-            log.warn("⚠️ Nenhuma estação de qualidade do ar encontrada para o histórico.");
+            log.warn("⚠️ No air quality station found for the history.");
             return 0;
         }
 
@@ -175,7 +175,7 @@ public class AirQualityStationIngestionService {
             totalRecordsSaved += recordsToSave.size();
         }
 
-        log.info("✅ Preenchimento histórico de qualidade do ar concluído! Total: {} registos.", totalRecordsSaved);
+        log.info("✅ Preenchimento historical of air quality completed! Total: {} records.", totalRecordsSaved);
         return totalRecordsSaved;
     }
 }

@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * <b>O que é:</b> Controlador REST para acionamento da carga de dados territoriais.
- * <b>Para que serve:</b> Expor o endpoint POST /api/london-boundaries/sync para disparar manualmente a sincronização com a ONS.
+ * <b>What it is:</b> REST controller for triggering the territorial data load.
+ * <b>What it is for:</b> Exposing the POST /api/london-boundaries/sync endpoint to manually trigger synchronisation with the ONS.
  */
 @RestController
 @RequestMapping("/api/london-boundaries")
@@ -22,9 +22,9 @@ public class LondonBoundaryIngestionController {
     public ResponseEntity<String> syncBoundaries() {
         try {
             int totalProcessed = service.syncLondonBoundaries();
-            return ResponseEntity.ok("Sincronização de limites concluída! " + totalProcessed + " distritos processados.");
+            return ResponseEntity.ok("Boundary synchronisation completed! " + totalProcessed + " boroughs processed.");
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Erro durante a sincronização: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Error during synchronisation: " + e.getMessage());
         }
     }
 }

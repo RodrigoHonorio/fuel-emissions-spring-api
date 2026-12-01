@@ -7,8 +7,8 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 /**
- * <b>O que é:</b> Repositório JPA para a entidade LondonBoundary.
- * <b>Para que serve:</b> Consultar limites cadastrados pelo código do distrito para atualização idempotente.
+ * <b>What it is:</b> JPA repository for the LondonBoundary entity.
+ * <b>What it is for:</b> Querying registered boundaries by the borough code for idempotent update.
  */
 @Repository
 public interface LondonBoundaryRepository extends JpaRepository<LondonBoundary, Long> {

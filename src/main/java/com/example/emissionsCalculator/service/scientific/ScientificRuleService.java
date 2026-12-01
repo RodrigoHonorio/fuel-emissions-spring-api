@@ -29,13 +29,13 @@ public class ScientificRuleService {
 
     @Transactional
     public int processCsvAndPdfUpload(MultipartFile csvFile, MultipartFile pdfFile) {
-        // 1. Validação prévia de segurança dos tipos de ficheiro
+        // 1. Prior security validation of the file types
         validateFilesSecurity(csvFile, pdfFile);
 
-        // Identificar o utilizador autenticado atual para associar a autoria
+        // Identifying the current authenticated user to associate authorship
         String currentUsername = getCurrentUsername();
         User currentUser = userRepository.findByUsername(currentUsername)
-                .orElseThrow(() -> new RuntimeException("Utilizador autenticado não encontrado na base de dados."));
+                .orElseThrow(() -> new RuntimeException("Authenticated user not found in the database."));
 
         int count = 0;
         try {
@@ -43,7 +43,7 @@ public class ScientificRuleService {
             String pdfName = (pdfFile != null) ? pdfFile.getOriginalFilename() : null;
 
             try (BufferedReader br = new BufferedReader(new InputStreamReader(csvFile.getInputStream(), StandardCharsets.UTF_8))) {
-                String line = br.readLine(); // Lê e ignora o cabeçalho
+                String line = br.readLine(); // Reads and ignores the header
                 if (line == null) return 0;
 
                 while ((line = br.readLine()) != null) {
@@ -53,7 +53,7 @@ public class ScientificRuleService {
                     String ruleId = cols[0].trim();
                     String mvelFormula = cols[5].trim();
 
-                    // 2. Validação rigorosa de código hostil na fórmula MVEL
+                    // 2. Rigorous validation of hostile code in the MVEL formula
                     validateMvelFormulaSafety(mvelFormula);
 
                     ScientificRule rule = ruleRepository.findByRuleId(ruleId).orElse(new ScientificRule());
@@ -74,48 +74,48 @@ public class ScientificRuleService {
                         rule.setPdfFileName(pdfName);
                     }
 
-                    // Associa o utilizador criador do registo
+                    // Associates the user who created the record
                     rule.setCreatedBy(currentUser);
 
                     ruleRepository.save(rule);
                     count++;
                 }
             }
-            log.info("✅ Sucesso: {} regras científicas validadas e importadas com segurança por '{}'!", count, currentUsername);
+            log.info("✅ Sucesso: {} scientific rules validadas e imported com security by '{}'!", count, currentUsername);
             return count;
 
         } catch (SecurityException se) {
-            log.error("🚨 ALERTA DE SEGURANÇA: Tentativa de upload de conteúdo hostil detetada: {}", se.getMessage());
+            log.error("🚨 SECURITY ALERT: Attempted upload of hostile content detected: {}", se.getMessage());
             throw se;
         } catch (Exception e) {
-            log.error("❌ Erro ao processar ficheiros científicos: {}", e.getMessage(), e);
-            throw new RuntimeException("Falha na importação de regras: " + e.getMessage());
+            log.error("❌ Error while processing ficheiros scientific: {}", e.getMessage(), e);
+            throw new RuntimeException("Failure importing rules: " + e.getMessage());
         }
     }
 
     @Transactional
     public void deleteRule(Long id) {
         ScientificRule rule = ruleRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Regra científica não encontrada com ID: " + id));
+                .orElseThrow(() -> new RuntimeException("Scientific rule not found com ID: " + id));
 
         String currentUsername = getCurrentUsername();
         boolean isAdmin = isAdminUser();
 
-        // Regra de Ouro de Propriedade: ADMIN pode apagar qualquer registo. USER só pode apagar o que ele próprio criou.
+        // Golden Rule of Ownership: ADMIN can delete any record. USER can only delete what they created themselves.
         if (!isAdmin) {
             if (rule.getCreatedBy() == null || !rule.getCreatedBy().getUsername().equals(currentUsername)) {
-                throw new SecurityException("Acesso negado: Só tem permissão para eliminar regras ou artigos criados por si.");
+                throw new SecurityException("Access denied: you only have permission to delete rules or articles you created yourself.");
             }
         }
 
         ruleRepository.delete(rule);
-        log.info("🗑️ Regra científica ID {} eliminada com sucesso por '{}' (Admin: {})", id, currentUsername, isAdmin);
+        log.info("🗑️ Scientific rule ID {} deleted successfully by '{}' (Admin: {})", id, currentUsername, isAdmin);
     }
 
     private String getCurrentUsername() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated() || "anonymousUser".equals(authentication.getPrincipal())) {
-            throw new RuntimeException("Nenhum utilizador autenticado encontrado na sessão.");
+            throw new RuntimeException("No authenticated user found in the session.");
         }
         return authentication.getName();
     }
@@ -129,25 +129,25 @@ public class ScientificRuleService {
 
     private void validateFilesSecurity(MultipartFile csvFile, MultipartFile pdfFile) {
         if (csvFile == null || csvFile.isEmpty()) {
-            throw new IllegalArgumentException("O ficheiro CSV de regras é obrigatório.");
+            throw new IllegalArgumentException("The CSV rules file is required.");
         }
 
         String csvName = csvFile.getOriginalFilename();
         if (csvName == null || (!csvName.toLowerCase().endsWith(".csv") && !csvName.toLowerCase().endsWith(".txt"))) {
-            throw new SecurityException("Formato de ficheiro inválido. Apenas ficheiros .csv são permitidos.");
+            throw new SecurityException("Invalid file format. Only .csv files are allowed.");
         }
 
         if (pdfFile != null && !pdfFile.isEmpty()) {
             String pdfName = pdfFile.getOriginalFilename();
             if (pdfName == null || !pdfName.toLowerCase().endsWith(".pdf")) {
-                throw new SecurityException("Formato de artigo inválido. Apenas ficheiros .pdf são permitidos.");
+                throw new SecurityException("Invalid article format. Only .pdf files are allowed.");
             }
         }
     }
 
     private void validateMvelFormulaSafety(String formula) {
         if (formula == null || formula.isBlank()) {
-            throw new IllegalArgumentException("A fórmula MVEL não pode estar vazia.");
+            throw new IllegalArgumentException("The MVEL formula cannot be empty.");
         }
 
         String lowerFormula = formula.toLowerCase();
@@ -159,7 +159,7 @@ public class ScientificRuleService {
 
         for (String keyword : dangerousKeywords) {
             if (lowerFormula.contains(keyword)) {
-                throw new SecurityException("A expressão MVEL contém o termo restrito/potencialmente hostil: '" + keyword + "'");
+                throw new SecurityException("The MVEL expression contains the restricted/potentially hostile term: '" + keyword + "'");
             }
         }
     }

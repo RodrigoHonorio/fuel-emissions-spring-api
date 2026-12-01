@@ -3,7 +3,7 @@ package com.example.emissionsCalculator.dto.scientific;
 import java.time.LocalDateTime;
 
 /**
- * <b>O que é:</b> DTO para transferência dos dados da regra científica e metadados do artigo.
+ * <b>What it is:</b> DTO for transferring scientific rule data and article metadata.
  */
 public record ScientificRuleResponseDTO(
         Long id,

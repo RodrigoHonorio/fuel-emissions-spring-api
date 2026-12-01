@@ -43,7 +43,7 @@ public class SpatialAnalysisService {
                         station.getLongitude(),
                         1.0,
                         "GAS_STATION",
-                        station.getName() != null ? station.getName() : "Posto de Combustível"
+                        station.getName() != null ? station.getName() : "Station of Fuel"
                 ));
             }
         });
@@ -52,7 +52,7 @@ public class SpatialAnalysisService {
     }
 
     /**
-     * Calcula o mapa de plumas de poluição orientadas pelo vetor de vento meteorológico mais recente.
+     * Calculates the pollution plume map oriented by the most recent weather wind vector.
      */
     public List<PlumePointDTO> getPlumeDispersionData() {
         Optional<HourlyWeatherRecord> latestWeather = weatherRepository.findFirstByOrderByForecastTimestampDesc();
@@ -67,7 +67,7 @@ public class SpatialAnalysisService {
                 List<PlumePointDTO> stationPlume = plumeCalculator.calculatePlume(
                         station.getLatitude(),
                         station.getLongitude(),
-                        50.0, // Taxa de emissão padrão (Q)
+                        50.0, // Taxa of emission default (Q)
                         windSpeed,
                         windDirection
                 );

@@ -4,9 +4,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * <b>O que é:</b> DTO para desserialização dos metadados de uma estação da London Air Quality Network (LAQN).
- * <b>Para que serve:</b> Mapear 100% dos atributos do nó 'Site' retornado pelo Imperial College London (Data First).
- * <b>De onde veio:</b> Elemento 'Site' dentro da resposta JSON da LAQN API.
+ * <b>What it is:</b> DTO for deserialisation of the metadata of a London Air Quality Network (LAQN) station.
+ * <b>What it is for:</b> Mapping 100% of the attributes of the 'Site' node returned by Imperial College London (Data First).
+ * <b>Where it came from:</b> Elemento 'Site' dentro of the response JSON of the LAQN API.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record LaqnSiteDTO(

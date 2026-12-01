@@ -3,17 +3,17 @@ package com.example.emissionsCalculator.enums.boundary;
 import lombok.Getter;
 
 /**
- * <b>O que é:</b> Enum de configuração para os endpoints e parâmetros da ONS (ArcGIS).
- * <b>Para que serve:</b> Centralizar URLs externas e filtros geográficos, evitando "magic strings" e facilitando manutenção caso a fonte mude.
+ * <b>What it is:</b> Configuration enum for the ONS (ArcGIS) endpoints and parameters.
+ * <b>What it is for:</b> Centralising external URLs and geographic filters, avoiding "magic strings" and easing maintenance if the source changes.
  */
 @Getter
 public enum LondonBoundaryApi {
 
     ONS_ARCGIS_DISTRICTS(
             "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Local_Authority_Districts_December_2022_UK_BFC_V2/FeatureServer/0/query",
-            "LAD22CD LIKE 'E09%'", // Filtro específico para os 33 boroughs de Londres
-            "4326",                 // Sistema de referência espacial WGS84 (latitude/longitude padrão)
-            "geojson"               // Formato de resposta esperado
+            "LAD22CD LIKE 'E09%'", // Specific filter for the 33 London boroughs
+            "4326",                 // Sistema of reference espacial WGS84 (latitude/longitude default)
+            "geojson"               // Format of response esperado
     );
 
     private final String baseUrl;

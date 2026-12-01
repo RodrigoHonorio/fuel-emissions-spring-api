@@ -1,7 +1,7 @@
 package com.example.emissionsCalculator.dto.spatial;
 
 /**
- * Representa um ponto amostrado na malha de interpolação espacial IDW.
+ * Represents a sampled point in the IDW spatial interpolation grid.
  */
 public record InterpolatedPointDTO(
         Double latitude,

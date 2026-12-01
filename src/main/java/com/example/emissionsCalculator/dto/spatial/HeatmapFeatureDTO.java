@@ -1,7 +1,7 @@
 package com.example.emissionsCalculator.dto.spatial;
 
 /**
- * Representa um ponto de intensidade simplificado para renderização de Heatmap no front-end.
+ * Represents a simplified intensity point for Heatmap rendering on the front end.
  */
 public record HeatmapFeatureDTO(
         Double latitude,

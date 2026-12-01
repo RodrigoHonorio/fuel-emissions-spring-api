@@ -9,6 +9,6 @@ import java.util.List;
 @Repository
 public interface SimulationPollutantResultRepository extends JpaRepository<SimulationPollutantResult, Long> {
 
-    // Método para buscar resultados pelo ID do lote de simulação
+    // Method for fetching results by the simulation batch ID
     List<SimulationPollutantResult> findBySimulationBatchId(Long simulationBatchId);
 }

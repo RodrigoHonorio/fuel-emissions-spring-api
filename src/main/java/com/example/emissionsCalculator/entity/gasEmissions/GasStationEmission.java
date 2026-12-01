@@ -6,8 +6,8 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * <b>O que é:</b> Entidade JPA para registo dos cálculos de emissões evaporativas de postos.
- * <b>Para que serve:</b> Armazenar os resultados do modelo físico-químico de emissão de COVs e Benzeno.
+ * <b>What it is:</b> JPA entity for recording the calculations of evaporative emissions from stations.
+ * <b>What it is for:</b> Storing the results of the physico-chemical model of VOC and benzene emissions.
  */
 @Entity
 @Table(name = "gas_station_emissions", indexes = {

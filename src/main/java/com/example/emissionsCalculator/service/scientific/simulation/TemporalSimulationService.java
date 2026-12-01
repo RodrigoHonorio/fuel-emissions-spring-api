@@ -22,7 +22,7 @@ public class TemporalSimulationService {
 
     @Transactional
     public SimulationBatchResponseDTO runTemporalSimulation(String batchName, int forecastDays, int lookbackDays, Long parentSimulationId) {
-        log.info("🚀 [ASYNC SIMULATION] A iniciar batch: '{}' | Futuro: {} dias | Passado (Lookback): {} dias", batchName, forecastDays, lookbackDays);
+        log.info("🚀 [ASYNC SIMULATION] Starting batch: '{}' | Futuro: {} days | Passado (Lookback): {} days", batchName, forecastDays, lookbackDays);
 
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime historyStartTime = now.minusDays(lookbackDays);
@@ -44,10 +44,10 @@ public class TemporalSimulationService {
         batch = batchRepository.save(batch);
         Long batchId = batch.getId();
 
-        // Dispara o worker em background com a linha do tempo completa (Passado + Futuro)
+        // Triggers the worker in the background with the complete timeline (Past + Future)
         CompletableFuture.runAsync(() -> simulationExecutorWorker.executeSimulation(batchId, historyStartTime, endForecastTime, parentSimulationId));
 
-        log.info("⚡ [ASYNC SIMULATION] Lote ID {} a processar linha do tempo completa em background.", batchId);
+        log.info("⚡ [ASYNC SIMULATION] Batch ID {} processing the full timeline in the background.", batchId);
         return mapToDto(batch);
     }
 
@@ -62,7 +62,7 @@ public class TemporalSimulationService {
     public SimulationBatchResponseDTO getBatchById(Long id) {
         return batchRepository.findById(id)
                 .map(this::mapToDto)
-                .orElseThrow(() -> new RuntimeException("Batch não encontrado com ID: " + id));
+                .orElseThrow(() -> new RuntimeException("Batch not found com ID: " + id));
     }
 
     private SimulationBatchResponseDTO mapToDto(SimulationBatch batch) {

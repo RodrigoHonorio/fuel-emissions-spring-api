@@ -8,32 +8,32 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * <b>O que é:</b> Controlador REST de sincronização dos postos da CMA[cite: 22].
- * <b>Para que serve:</b> Expor o endpoint POST sem parâmetros no Swagger para sincronização dos dados governamentais da CMA.
- * <b>De onde veio:</b> Spring MVC / OpenAPI Swagger UI[cite: 27].
+ * <b>What it is:</b> REST controller for synchronising CMA stations.
+ * <b>What it is for:</b> Exposing a parameterless POST endpoint in Swagger for synchronising government CMA data.
+ * <b>Where it came from:</b> Spring MVC / OpenAPI Swagger UI.
  */
 @RestController
 @RequestMapping("/api/cma-gas-stations")
 @RequiredArgsConstructor
 public class CmaGasStationIngestionController {
 
-    /** Serviço de ingestão da CMA[cite: 22]. */
+    /** CMA ingestion service. */
     private final CmaGasStationIngestionService service;
 
     /**
-     * <b>O que é:</b> Endpoint de sincronização da CMA[cite: 10, 15].
-     * <b>Para que serve:</b> Disparar o processamento e retornar mensagem de sucesso/erro padronizada[cite: 15, 22].
-     * <b>De onde veio:</b> Chamada HTTP POST no caminho `/api/cma-gas-stations/sync`[cite: 10, 15].
+     * <b>What it is:</b> CMA synchronisation endpoint.
+     * <b>What it is for:</b> Triggering processing and returning a standardised success/error message.
+     * <b>Where it came from:</b> HTTP POST call to the `/api/cma-gas-stations/sync` path.
      *
-     * @return ResponseEntity com mensagem do status da operação.
+     * @return ResponseEntity with the operation status message.
      */
     @PostMapping("/sync")
     public ResponseEntity<String> syncStations() {
         try {
             int count = service.syncCmaGasStations();
-            return ResponseEntity.ok("Sincronização da CMA concluída com sucesso! " + count + " postos gravados na base de dados.");
+            return ResponseEntity.ok("CMA synchronisation completed successfully! " + count + " stations saved in the database.");
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Erro ao sincronizar dados da CMA: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Error while synchronising CMA data: " + e.getMessage());
         }
     }
 }

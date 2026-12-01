@@ -24,7 +24,7 @@ public class ScientificRuleController {
     private final DynamicScientificEmissionModelStrategy dynamicStrategy;
 
     /**
-     * Endpoint para upload do CSV de regras e do PDF do artigo científico.
+     * Endpoint for uploading the rules CSV and the scientific article PDF.
      */
     @PostMapping("/upload")
     public ResponseEntity<String> uploadRulesAndArticle(
@@ -33,15 +33,15 @@ public class ScientificRuleController {
         try {
             int rulesProcessed = scientificRuleService.processCsvAndPdfUpload(csvFile, pdfFile);
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body("Upload realizado com sucesso! " + rulesProcessed + " regra(s) científica(s) importada(s) e PDF guardado.");
+                    .body("Upload completed successfully! " + rulesProcessed + " scientific rule(s) imported and PDF saved.");
         } catch (Exception e) {
             return ResponseEntity.internalServerError()
-                    .body("Erro ao processar o upload dos ficheiros científicos: " + e.getMessage());
+                    .body("Error while processing the upload of the scientific files: " + e.getMessage());
         }
     }
 
     /**
-     * Endpoint para listar todas as regras científicas cadastradas (via DTO).
+     * Endpoint for listing all registered scientific rules (via DTO).
      */
     @GetMapping
     public ResponseEntity<List<ScientificRuleResponseDTO>> getAllRules() {
@@ -49,21 +49,26 @@ public class ScientificRuleController {
     }
 
     /**
-     * Endpoint para simular o cálculo dinâmico utilizando o motor MVEL e as regras guardadas.
+     * Endpoint for simulating the dynamic calculation using the MVEL engine and the saved rules.
      */
+    private static final String DEFAULT_WIND_SPEED_KMH = "15.0";
+    private static final String DEFAULT_TEMPERATURE_CELSIUS = "25.0";
+    private static final String DEFAULT_GASOLINE_LITERS = "1000.0";
+    private static final double DEFAULT_RELATIVE_HUMIDITY_PERCENTAGE = 60.0;
+
     @PostMapping("/simulate")
     public ResponseEntity<ScientificModelResult> simulateCalculation(
-            @RequestParam(defaultValue = "15.0") double windSpeedKmh,
-            @RequestParam(defaultValue = "25.0") double temperatureCelsius,
-            @RequestParam(defaultValue = "1000.0") double gasolineLiters) {
+            @RequestParam(defaultValue = DEFAULT_WIND_SPEED_KMH) double windSpeedKmh,
+            @RequestParam(defaultValue = DEFAULT_TEMPERATURE_CELSIUS) double temperatureCelsius,
+            @RequestParam(defaultValue = DEFAULT_GASOLINE_LITERS) double gasolineLiters) {
 
         CmaGasStation station = new CmaGasStation();
-        station.setId(1L); // Definido apenas o ID necessário para a simulação
+        station.setId(1L); // Only the ID needed for the simulation is set
 
         HourlyWeatherRecord weather = new HourlyWeatherRecord();
         weather.setWindSpeedKmh(windSpeedKmh);
         weather.setTemperatureCelsius(temperatureCelsius);
-        weather.setRelativeHumidityPercentage(60.0);
+        weather.setRelativeHumidityPercentage(DEFAULT_RELATIVE_HUMIDITY_PERCENTAGE);
 
         ScientificModelResult result = dynamicStrategy.calculate(
                 station,

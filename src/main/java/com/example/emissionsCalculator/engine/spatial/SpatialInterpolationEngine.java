@@ -10,7 +10,7 @@ import java.util.List;
 @Component
 public class SpatialInterpolationEngine {
 
-    private static final double DEFAULT_POWER_P = 2.0; // Expoente padrão do IDW
+    private static final double DEFAULT_POWER_P = 2.0; // Default IDW exponent
 
     public List<InterpolatedPointDTO> interpolateGrid(
             List<SamplePointDTO> samplePoints,

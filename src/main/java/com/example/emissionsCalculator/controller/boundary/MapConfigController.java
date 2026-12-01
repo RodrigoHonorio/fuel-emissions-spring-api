@@ -11,8 +11,8 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * <b>O que é:</b> Controlador REST para fornecimento de configurações visuais de mapas.
- * <b>Para que serve:</b> Expor o endpoint GET /api/maps/layers para o frontend listar dinamicamente os mapas disponíveis.
+ * <b>What it is:</b> REST controller for providing visual map configuration.
+ * <b>What it is for:</b> Exposing the GET /api/maps/layers endpoint so the frontend can dynamically list the available maps.
  */
 @CrossOrigin(origins = "*")
 @RestController

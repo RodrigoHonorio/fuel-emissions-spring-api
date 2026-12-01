@@ -33,10 +33,10 @@ public class SimulationBatch {
     private String horizonType; // Ex: HOURLY_24H, FORECAST_16_DAYS
 
     @Column(name = "lookback_days")
-    private Integer lookbackDays; // Número de dias de lookback (passado) definidos pelo utilizador
+    private Integer lookbackDays; // Number of lookback days (past) defined by the user
 
     @Column(name = "history_start_time")
-    private LocalDateTime historyStartTime; // Início exato do período histórico analisado
+    private LocalDateTime historyStartTime; // Exact start of the historical period analysed
 
     @Column(name = "start_forecast_time", nullable = false)
     private LocalDateTime startForecastTime;
@@ -45,7 +45,7 @@ public class SimulationBatch {
     private LocalDateTime endForecastTime;
 
     @Column(name = "parent_simulation_id")
-    private Long parentSimulationId; // Suporte ao encadeamento de cálculos
+    private Long parentSimulationId; // Suporte to the encadeamento of calculations
 
     @Column(name = "status", nullable = false, length = 30)
     private String status; // SUCCESS, PROCESSING, FAILED

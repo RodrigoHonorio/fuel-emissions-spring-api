@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * <b>O que é:</b> Repositório JPA para a entidade AirQualityStation.
- * <b>Para que serve:</b> Consultas otimizadas por siteCode para upsert idempotente.
+ * <b>What it is:</b> JPA repository for the AirQualityStation entity.
+ * <b>What it is for:</b> Queries optimised by siteCode for idempotent upsert.
  */
 @Repository
 public interface AirQualityStationRepository extends JpaRepository<AirQualityStation, Long> {

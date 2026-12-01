@@ -1,7 +1,7 @@
 package com.example.emissionsCalculator.dto.spatial;
 
 /**
- * Representa uma fonte conhecida de emissão/medição (ex: posto de combustível ou estação LAQN).
+ * Represents a known emission/measurement source (e.g. fuel station or LAQN station).
  */
 public record SamplePointDTO(
         Double latitude,

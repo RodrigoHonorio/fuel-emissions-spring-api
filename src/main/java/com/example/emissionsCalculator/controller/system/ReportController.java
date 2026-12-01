@@ -19,7 +19,7 @@ public class ReportController {
     @GetMapping("/scientific-results/csv")
     public void exportScientificCsv(HttpServletResponse response) throws IOException {
         response.setContentType("text/csv; charset=UTF-8");
-        response.setHeader("Content-Disposition", "attachment; filename=relatorio_scientific_results.csv");
+        response.setHeader("Content-Disposition", "attachment; filename=scientific_results.csv");
 
         reportExportService.writeScientificResultsCsv(response.getWriter());
     }

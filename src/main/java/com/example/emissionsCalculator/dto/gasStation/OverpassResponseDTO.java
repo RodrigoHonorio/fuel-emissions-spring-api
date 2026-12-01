@@ -5,49 +5,49 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * <b>O que é:</b> DTO (Data Transfer Object) de resposta da API do Overpass (OpenStreetMap)[cite: 17].
- * <b>Para que serve:</b> Transporta os dados brutos recebidos em JSON da API do OpenStreetMap para o backend Java sem depender de entidades de persistência[cite: 17].
- * <b>De onde veio:</b> Resposta HTTP JSON enviada pelos servidores da API pública Overpass (OpenStreetMap)[cite: 17, 24].
+ * <b>What it is:</b> Response DTO (Data Transfer Object) of the Overpass API (OpenStreetMap).
+ * <b>What it is for:</b> Carries the raw data received in JSON from the OpenStreetMap API to the Java backend without depending on persistence entities.
+ * <b>Where it came from:</b> HTTP JSON response sent by the public Overpass API servers (OpenStreetMap).
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record OverpassResponseDTO(
         /**
-         * <b>O que é:</b> Lista de elementos geográficos[cite: 17].
-         * <b>Para que serve:</b> Armazena os nós (nodes) e caminhos (ways) dos postos de combustível[cite: 17, 24].
-         * <b>De onde veio:</b> Campo 'elements' da raiz do JSON do Overpass[cite: 17].
+         * <b>What it is:</b> List of geographic elements.
+         * <b>What it is for:</b> Stores the nodes and ways of the fuel stations.
+         * <b>Where it came from:</b> 'elements' field at the root of the Overpass JSON.
          */
         List<Element> elements
 ) {
 
     /**
-     * <b>O que é:</b> Representação DTO de um elemento geográfico individual (ponto de combustível)[cite: 17].
-     * <b>Para que serve:</b> Mapear ID, coordenadas (latitude/longitude) e metadados (tags) de cada posto[cite: 17, 24].
-     * <b>De onde veio:</b> Elemento dentro da lista 'elements' do JSON da Overpass[cite: 17].
+     * <b>What it is:</b> DTO representation of an individual geographic element (fuel point).
+     * <b>What it is for:</b> Mapping the ID, coordinates (latitude/longitude) and metadata (tags) of each station.
+     * <b>Where it came from:</b> Element inside the 'elements' list of the Overpass JSON.
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Element(
-            /** ID único do nó ou caminho no OpenStreetMap[cite: 17, 19]. */
+            /** Unique ID of the node or way in OpenStreetMap. */
             Long id,
-            /** Latitude exata (caso seja um nó)[cite: 17]. */
+            /** Exact latitude (if it is a node). */
             Double lat,
-            /** Longitude exata (caso seja um nó)[cite: 17]. */
+            /** Exact longitude (if it is a node). */
             Double lon,
-            /** Centro geográfico do polígono (caso seja uma área/way)[cite: 17]. */
+            /** Geographic centre of the polygon (if it is an area/way). */
             Center center,
-            /** Mapa de chaves/valores com metadados do posto (ex: nome, marca, combustíveis)[cite: 17, 24]. */
+            /** Key/value map with station metadata (e.g. name, brand, fuels). */
             Map<String, String> tags
     ) {}
 
     /**
-     * <b>O que é:</b> DTO auxiliar para centroide geográfico[cite: 17].
-     * <b>Para que serve:</b> Extrai a latitude e longitude central de postos cadastrados como áreas/polígonos[cite: 17, 24].
-     * <b>De onde veio:</b> Objeto 'center' do JSON da API Overpass[cite: 17].
+     * <b>What it is:</b> Helper DTO for the geographic centroid.
+     * <b>What it is for:</b> Extracts the central latitude and longitude of stations registered as areas/polygons.
+     * <b>Where it came from:</b> 'center' object from the Overpass API JSON.
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Center(
-            /** Latitude do centroide[cite: 17]. */
+            /** Centroid latitude. */
             Double lat,
-            /** Longitude do centroide[cite: 17]. */
+            /** Centroid longitude. */
             Double lon
     ) {}
 }

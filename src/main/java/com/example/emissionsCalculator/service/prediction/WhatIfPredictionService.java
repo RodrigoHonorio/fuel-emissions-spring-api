@@ -24,12 +24,12 @@ public class WhatIfPredictionService {
     private final DynamicScientificEmissionModelStrategy mvelEngine;
 
     public WhatIfScenarioResponse simulateScenario(WhatIfScenarioRequest request) {
-        log.info("🔮 A simular cenário hipotético para o borough: [{}] com multiplicador de tráfego: [{}]",
+        log.info("🔮 Simulating a hypothetical scenario for the borough: [{}] with traffic multiplier: [{}]",
                 request.getBorough(), request.getThroughputMultiplier());
 
         List<CmaGasStation> stations = stationRepository.findAll();
 
-        // Filtragem adaptada aos campos reais de localização da CMA (postcode, city, addressLine1)
+        // Filtragem adaptada to the fields reais of location of the CMA (postcode, city, addressLine1)
         if (request.getBorough() != null && !request.getBorough().isBlank()) {
             String targetBorough = request.getBorough().trim().toLowerCase();
             stations = stations.stream()
@@ -70,7 +70,7 @@ public class WhatIfPredictionService {
         double absoluteDelta = simulatedTotal - baselineTotal;
         double percentageInc = (baselineTotal > 0) ? (absoluteDelta / baselineTotal) * 100.0 : 0.0;
 
-        String description = String.format("Cenário simulado para %d postos em %s: Temperatura %.1f°C, Multiplicador de tráfego x%.2f",
+        String description = String.format("Simulated scenario for %d stations in %s: Temperature %.1f°C, Traffic multiplier x%.2f",
                 stations.size(),
                 request.getBorough() != null ? request.getBorough() : "Greater London",
                 customWeather.getTemperatureCelsius(),
@@ -94,7 +94,7 @@ public class WhatIfPredictionService {
         boolean inCounty = station.getCounty() != null && station.getCounty().toLowerCase().contains(targetBorough);
         boolean inAddress = station.getAddressLine1() != null && station.getAddressLine1().toLowerCase().contains(targetBorough);
 
-        // Mapeamento especial para códigos postais centrais caso pesquise por Westminster / Central London
+        // Special mapping for central postcodes when searching by Westminster / Central London
         boolean isCentralPostcode = false;
         if (station.getPostcode() != null) {
             String pc = station.getPostcode().trim().toUpperCase();

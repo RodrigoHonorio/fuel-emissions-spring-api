@@ -20,7 +20,7 @@ public class SystemAutoSyncManager implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        log.info("🔍 [STARTUP GAP CHECK] A verificar integridade e lacunas temporais na base de dados...");
+        log.info("🔍 [STARTUP GAP CHECK] Checking integrity e time gaps in the database...");
         try {
             LocalDateTime latestWeatherTime = weatherRepository.findFirstByOrderByForecastTimestampDesc()
                     .map(w -> w.getForecastTimestamp())
@@ -29,30 +29,30 @@ public class SystemAutoSyncManager implements CommandLineRunner {
             LocalDateTime now = LocalDateTime.now();
 
             if (latestWeatherTime == null) {
-                log.warn("⚠️ Nenhum registo meteorológico encontrado. A executar pipeline completa de bootstrap...");
+                log.warn("⚠️ No weather records found. Running full bootstrap pipeline...");
                 masterDataSyncService.executeFullDataPipeline();
             } else {
                 long hoursBetween = ChronoUnit.HOURS.between(latestWeatherTime, now);
                 if (hoursBetween > 2) {
-                    log.warn("⚠️ Detetado um gap temporal de {} horas nos dados meteorológicos (Último: {}). A atualizar...", hoursBetween, latestWeatherTime);
+                    log.warn("⚠️ Detected a time gap of {} hours in the data weather (Last: {}). Updating...", hoursBetween, latestWeatherTime);
                     masterDataSyncService.executeFullDataPipeline();
                 } else {
-                    log.info("✅ Dados meteorológicos atualizados até {}. Nenhum gap crítico detetado no arranque.", latestWeatherTime);
+                    log.info("✅ Data weather updated até {}. No gap critical detected at startup.", latestWeatherTime);
                 }
             }
         } catch (Exception e) {
-            log.error("❌ Erro ao verificar gaps meteorológicos no arranque: {}", e.getMessage());
+            log.error("❌ Error while checking gaps weather at startup: {}", e.getMessage());
         }
     }
 
-    @Scheduled(cron = "0 0 * * * *") // Executa a cada hora exata (minuto 0, segundo 0)
+    @Scheduled(cron = "0 0 * * * *") // Runs every exact hour (minute 0, second 0)
     public void scheduledHourlySync() {
-        log.info("⏰ [SCHEDULED SYNC] A executar sincronização horária automática do sistema...");
+        log.info("⏰ [SCHEDULED SYNC] Running the system's automatic hourly synchronisation...");
         try {
             masterDataSyncService.executeFullDataPipeline();
-            log.info("✅ Sincronização horária executada com sucesso!");
+            log.info("✅ Hourly synchronisation executed successfully!");
         } catch (Exception e) {
-            log.error("❌ Falha crítica na sincronização horária agendada: {}", e.getMessage());
+            log.error("❌ Failure critical in the hourly synchronisation scheduled: {}", e.getMessage());
         }
     }
 }

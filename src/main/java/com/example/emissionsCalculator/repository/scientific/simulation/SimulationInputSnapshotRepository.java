@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface SimulationInputSnapshotRepository extends JpaRepository<SimulationInputSnapshot, Long> {
-    // O JpaRepository já disponibiliza automaticamente o saveAll() para esta entidade
+    // JpaRepository already provides saveAll() automatically for this entity
 }
